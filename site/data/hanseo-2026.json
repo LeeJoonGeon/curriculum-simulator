@@ -1,0 +1,937 @@
+{
+ "version": 1,
+ "id": "hanseo-2026",
+ "school": "한서고등학교",
+ "year": 2026,
+ "region": "서울 강서구",
+ "title": "한서고등학교 교육과정 편제표",
+ "subtitle": "2026학년도 입학생",
+ "source": "학교알리미 공시 2026학년도 학교교육과정 편성·운영 및 평가 계획(HWPX)",
+ "creativeCredits": 18,
+ "creativeBySem": [
+  3,
+  3,
+  3,
+  3,
+  3,
+  3
+ ],
+ "fixed": [
+  {
+   "name": "공통국어1",
+   "group": "국어",
+   "type": "공통",
+   "credits": 4,
+   "semesters": [
+    "1-1"
+   ]
+  },
+  {
+   "name": "공통국어2",
+   "group": "국어",
+   "type": "공통",
+   "credits": 4,
+   "semesters": [
+    "1-2"
+   ]
+  },
+  {
+   "name": "문학",
+   "group": "국어",
+   "type": "일반",
+   "credits": 4,
+   "semesters": [
+    "2-1"
+   ]
+  },
+  {
+   "name": "화법과 언어",
+   "group": "국어",
+   "type": "일반",
+   "credits": 4,
+   "semesters": [
+    "2-2"
+   ]
+  },
+  {
+   "name": "독서와 작문",
+   "group": "국어",
+   "type": "일반",
+   "credits": 3,
+   "semesters": [
+    "3-1"
+   ]
+  },
+  {
+   "name": "매체 의사소통",
+   "group": "국어",
+   "type": "융합",
+   "credits": 3,
+   "semesters": [
+    "3-2"
+   ]
+  },
+  {
+   "name": "공통수학1",
+   "group": "수학",
+   "type": "공통",
+   "credits": 4,
+   "semesters": [
+    "1-1"
+   ]
+  },
+  {
+   "name": "공통수학2",
+   "group": "수학",
+   "type": "공통",
+   "credits": 4,
+   "semesters": [
+    "1-2"
+   ]
+  },
+  {
+   "name": "대수",
+   "group": "수학",
+   "type": "일반",
+   "credits": 4,
+   "semesters": [
+    "2-1"
+   ]
+  },
+  {
+   "name": "미적분Ⅰ",
+   "group": "수학",
+   "type": "일반",
+   "credits": 4,
+   "semesters": [
+    "2-2"
+   ]
+  },
+  {
+   "name": "확률과 통계",
+   "group": "수학",
+   "type": "일반",
+   "credits": 4,
+   "semesters": [
+    "3-1"
+   ]
+  },
+  {
+   "name": "통합수학Ⅰ",
+   "group": "수학",
+   "type": "융합",
+   "credits": 4,
+   "semesters": [
+    "3-2"
+   ]
+  },
+  {
+   "name": "공통영어1",
+   "group": "영어",
+   "type": "공통",
+   "credits": 4,
+   "semesters": [
+    "1-1"
+   ]
+  },
+  {
+   "name": "공통영어2",
+   "group": "영어",
+   "type": "공통",
+   "credits": 4,
+   "semesters": [
+    "1-2"
+   ]
+  },
+  {
+   "name": "영어Ⅰ",
+   "group": "영어",
+   "type": "일반",
+   "credits": 3,
+   "semesters": [
+    "2-1"
+   ]
+  },
+  {
+   "name": "영어Ⅱ",
+   "group": "영어",
+   "type": "일반",
+   "credits": 3,
+   "semesters": [
+    "2-2"
+   ]
+  },
+  {
+   "name": "영어 독해와 작문",
+   "group": "영어",
+   "type": "일반",
+   "credits": 3,
+   "semesters": [
+    "3-1"
+   ]
+  },
+  {
+   "name": "미디어 영어",
+   "group": "영어",
+   "type": "융합",
+   "credits": 3,
+   "semesters": [
+    "3-2"
+   ]
+  },
+  {
+   "name": "한국사1",
+   "group": "사회",
+   "type": "공통",
+   "credits": 3,
+   "semesters": [
+    "1-1"
+   ]
+  },
+  {
+   "name": "한국사2",
+   "group": "사회",
+   "type": "공통",
+   "credits": 3,
+   "semesters": [
+    "1-2"
+   ]
+  },
+  {
+   "name": "통합사회1",
+   "group": "사회",
+   "type": "공통",
+   "credits": 4,
+   "semesters": [
+    "1-1"
+   ]
+  },
+  {
+   "name": "통합사회2",
+   "group": "사회",
+   "type": "공통",
+   "credits": 4,
+   "semesters": [
+    "1-2"
+   ]
+  },
+  {
+   "name": "통합과학1",
+   "group": "과학",
+   "type": "공통",
+   "credits": 4,
+   "semesters": [
+    "1-1"
+   ]
+  },
+  {
+   "name": "통합과학2",
+   "group": "과학",
+   "type": "공통",
+   "credits": 4,
+   "semesters": [
+    "1-2"
+   ]
+  },
+  {
+   "name": "과학탐구실험1",
+   "group": "과학",
+   "type": "공통",
+   "credits": 1,
+   "semesters": [
+    "1-1"
+   ]
+  },
+  {
+   "name": "과학탐구실험2",
+   "group": "과학",
+   "type": "공통",
+   "credits": 1,
+   "semesters": [
+    "1-2"
+   ]
+  },
+  {
+   "name": "체육1",
+   "group": "체육",
+   "type": "일반",
+   "credits": 2,
+   "semesters": [
+    "1-1"
+   ]
+  },
+  {
+   "name": "체육2",
+   "group": "체육",
+   "type": "일반",
+   "credits": 2,
+   "semesters": [
+    "1-2"
+   ]
+  },
+  {
+   "name": "스포츠 생활1",
+   "group": "체육",
+   "type": "융합",
+   "credits": 2,
+   "semesters": [
+    "2-1"
+   ]
+  },
+  {
+   "name": "스포츠 생활2",
+   "group": "체육",
+   "type": "융합",
+   "credits": 2,
+   "semesters": [
+    "2-2"
+   ]
+  },
+  {
+   "name": "스포츠 문화",
+   "group": "체육",
+   "type": "진로",
+   "credits": 1,
+   "semesters": [
+    "3-1"
+   ]
+  },
+  {
+   "name": "스포츠 과학",
+   "group": "체육",
+   "type": "진로",
+   "credits": 1,
+   "semesters": [
+    "3-2"
+   ]
+  },
+  {
+   "name": "음악",
+   "group": "예술",
+   "type": "일반",
+   "credits": 3,
+   "semesters": [
+    "1-1"
+   ]
+  },
+  {
+   "name": "미술",
+   "group": "예술",
+   "type": "일반",
+   "credits": 3,
+   "semesters": [
+    "1-2"
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "id": "g1",
+   "label": "2학년선택",
+   "semester": "2-1",
+   "grade": 2,
+   "pick": 5,
+   "totalCredits": 15,
+   "options": [
+    {
+     "name": "주제 탐구 독서",
+     "group": "국어",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "기하",
+     "group": "수학",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "영미 문학 읽기",
+     "group": "영어",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "세계시민과 지리",
+     "group": "사회",
+     "type": "일반",
+     "credits": 3
+    },
+    {
+     "name": "세계사",
+     "group": "사회",
+     "type": "일반",
+     "credits": 3
+    },
+    {
+     "name": "사회와 문화",
+     "group": "사회",
+     "type": "일반",
+     "credits": 3
+    },
+    {
+     "name": "윤리와 사상",
+     "group": "사회",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "화학",
+     "group": "과학",
+     "type": "일반",
+     "credits": 3
+    },
+    {
+     "name": "지구과학",
+     "group": "과학",
+     "type": "일반",
+     "credits": 3
+    },
+    {
+     "name": "역학과 에너지",
+     "group": "과학",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "세포와 물질대사",
+     "group": "과학",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "정보",
+     "group": "기술·가정/정보",
+     "type": "일반",
+     "credits": 3
+    },
+    {
+     "name": "창의 공학 설계",
+     "group": "기술·가정/정보",
+     "type": "융합",
+     "credits": 3
+    },
+    {
+     "name": "영상 제작 기초",
+     "group": "기술·가정/정보",
+     "type": "진로",
+     "credits": 4,
+     "note": "전문 교과, 공동교육과정"
+    },
+    {
+     "name": "일본어",
+     "group": "제2외국어/한문",
+     "type": "일반",
+     "credits": 3
+    },
+    {
+     "name": "중국어",
+     "group": "제2외국어/한문",
+     "type": "일반",
+     "credits": 3
+    }
+   ],
+   "totalMax": 16
+  },
+  {
+   "id": "g2",
+   "label": "2학년선택",
+   "semester": "2-1",
+   "grade": 2,
+   "pick": 1,
+   "totalCredits": 2,
+   "options": [
+    {
+     "name": "음악 감상과 비평",
+     "group": "예술",
+     "type": "진로",
+     "credits": 2
+    },
+    {
+     "name": "미술 감상과 비평",
+     "group": "예술",
+     "type": "진로",
+     "credits": 2
+    }
+   ]
+  },
+  {
+   "id": "g3",
+   "label": "2학년선택",
+   "semester": "2-2",
+   "grade": 2,
+   "pick": 5,
+   "totalCredits": 15,
+   "options": [
+    {
+     "name": "독서 토론과 글쓰기",
+     "group": "국어",
+     "type": "융합",
+     "credits": 3
+    },
+    {
+     "name": "경제 수학",
+     "group": "수학",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "인공지능 수학",
+     "group": "수학",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "심화 영어",
+     "group": "영어",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "현대사회와 윤리",
+     "group": "사회",
+     "type": "일반",
+     "credits": 3
+    },
+    {
+     "name": "한국지리 탐구",
+     "group": "사회",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "동아시아 역사 기행",
+     "group": "사회",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "경제",
+     "group": "사회",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "물리학",
+     "group": "과학",
+     "type": "일반",
+     "credits": 3
+    },
+    {
+     "name": "생명과학",
+     "group": "과학",
+     "type": "일반",
+     "credits": 3
+    },
+    {
+     "name": "물질과 에너지",
+     "group": "과학",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "지구시스템과학",
+     "group": "과학",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "로봇과 공학세계",
+     "group": "기술·가정/정보",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "인공지능 기초",
+     "group": "기술·가정/정보",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "영상 제작 기초",
+     "group": "기술·가정/정보",
+     "type": "진로",
+     "credits": 4,
+     "note": "전문 교과, 공동교육과정"
+    },
+    {
+     "name": "일본 문화",
+     "group": "제2외국어/한문",
+     "type": "융합",
+     "credits": 3
+    },
+    {
+     "name": "중국 문화",
+     "group": "제2외국어/한문",
+     "type": "융합",
+     "credits": 3
+    }
+   ],
+   "totalMax": 16
+  },
+  {
+   "id": "g4",
+   "label": "2학년선택",
+   "semester": "2-2",
+   "grade": 2,
+   "pick": 1,
+   "totalCredits": 2,
+   "options": [
+    {
+     "name": "음악 연주와 창작",
+     "group": "예술",
+     "type": "진로",
+     "credits": 2
+    },
+    {
+     "name": "미술 창작",
+     "group": "예술",
+     "type": "진로",
+     "credits": 2
+    }
+   ]
+  },
+  {
+   "id": "g5",
+   "label": "3학년선택",
+   "semester": "3-1",
+   "grade": 3,
+   "pick": 5,
+   "totalCredits": 15,
+   "options": [
+    {
+     "name": "문학과 영상",
+     "group": "국어",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "미적분Ⅱ",
+     "group": "수학",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "심화 영어 독해와 작문",
+     "group": "영어",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "현대사회와 윤리",
+     "group": "사회",
+     "type": "일반",
+     "credits": 3
+    },
+    {
+     "name": "도시의 미래 탐구",
+     "group": "사회",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "법과 사회",
+     "group": "사회",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "역사로 탐구하는 현대 세계",
+     "group": "사회",
+     "type": "융합",
+     "credits": 3
+    },
+    {
+     "name": "사회문제 탐구",
+     "group": "사회",
+     "type": "융합",
+     "credits": 3
+    },
+    {
+     "name": "전자기와 양자",
+     "group": "과학",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "화학 반응의 세계",
+     "group": "과학",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "생물의 유전",
+     "group": "과학",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "행성우주과학",
+     "group": "과학",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "육상",
+     "group": "체육",
+     "type": "진로",
+     "credits": 3,
+     "note": "전문 교과"
+    },
+    {
+     "name": "프로그래밍",
+     "group": "기술·가정/정보",
+     "type": "진로",
+     "credits": 3,
+     "note": "전문 교과"
+    },
+    {
+     "name": "데이터 과학",
+     "group": "기술·가정/정보",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "로봇과 공학세계",
+     "group": "기술·가정/정보",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "일본어 회화",
+     "group": "제2외국어/한문",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "중국어 회화",
+     "group": "제2외국어/한문",
+     "type": "진로",
+     "credits": 3
+    }
+   ]
+  },
+  {
+   "id": "g6",
+   "label": "3학년선택",
+   "semester": "3-1",
+   "grade": 3,
+   "pick": 1,
+   "totalCredits": 2,
+   "options": [
+    {
+     "name": "생태와 환경",
+     "group": "교양",
+     "type": "일반",
+     "credits": 2
+    },
+    {
+     "name": "보건",
+     "group": "교양",
+     "type": "진로",
+     "credits": 2
+    },
+    {
+     "name": "교육의 이해",
+     "group": "교양",
+     "type": "진로",
+     "credits": 2
+    }
+   ]
+  },
+  {
+   "id": "g7",
+   "label": "3학년선택",
+   "semester": "3-2",
+   "grade": 3,
+   "pick": 5,
+   "totalCredits": 15,
+   "options": [
+    {
+     "name": "언어생활 탐구",
+     "group": "국어",
+     "type": "융합",
+     "credits": 3
+    },
+    {
+     "name": "수학과제 탐구",
+     "group": "수학",
+     "type": "융합",
+     "credits": 3
+    },
+    {
+     "name": "세계 문화와 영어",
+     "group": "영어",
+     "type": "융합",
+     "credits": 3
+    },
+    {
+     "name": "여행지리",
+     "group": "사회",
+     "type": "융합",
+     "credits": 3
+    },
+    {
+     "name": "역사로 탐구하는 현대 세계",
+     "group": "사회",
+     "type": "융합",
+     "credits": 3
+    },
+    {
+     "name": "금융과 경제생활",
+     "group": "사회",
+     "type": "융합",
+     "credits": 3
+    },
+    {
+     "name": "사회문제 탐구",
+     "group": "사회",
+     "type": "융합",
+     "credits": 3
+    },
+    {
+     "name": "기후변화와 환경생태",
+     "group": "과학",
+     "type": "융합",
+     "credits": 3
+    },
+    {
+     "name": "과학과제 연구",
+     "group": "과학",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "기초 체육 전공 실기",
+     "group": "체육",
+     "type": "진로",
+     "credits": 3,
+     "note": "전문 교과"
+    },
+    {
+     "name": "소프트웨어와 생활",
+     "group": "기술·가정/정보",
+     "type": "융합",
+     "credits": 3
+    },
+    {
+     "name": "창의 공학 설계",
+     "group": "기술·가정/정보",
+     "type": "융합",
+     "credits": 3
+    },
+    {
+     "name": "심화 일본어",
+     "group": "제2외국어/한문",
+     "type": "진로",
+     "credits": 3
+    },
+    {
+     "name": "심화 중국어",
+     "group": "제2외국어/한문",
+     "type": "진로",
+     "credits": 3
+    }
+   ]
+  },
+  {
+   "id": "g8",
+   "label": "3학년선택",
+   "semester": "3-2",
+   "grade": 3,
+   "pick": 1,
+   "totalCredits": 2,
+   "options": [
+    {
+     "name": "진로와 직업",
+     "group": "교양",
+     "type": "일반",
+     "credits": 2
+    },
+    {
+     "name": "인간과 심리",
+     "group": "교양",
+     "type": "진로",
+     "credits": 2
+    },
+    {
+     "name": "논술",
+     "group": "교양",
+     "type": "융합",
+     "credits": 2
+    }
+   ]
+  }
+ ],
+ "requiredByGroup": {
+  "국어": {
+   "required": 8
+  },
+  "수학": {
+   "required": 8
+  },
+  "영어": {
+   "required": 8
+  },
+  "사회": {
+   "required": 14
+  },
+  "과학": {
+   "required": 10
+  },
+  "체육": {
+   "required": 10
+  },
+  "예술": {
+   "required": 10
+  },
+  "교양": {
+   "required": 16
+  }
+ },
+ "rules": [
+  {
+   "type": "maxCount",
+   "label": "2·3학년 국·수·영 선택 개수",
+   "groups": [
+    "국어",
+    "수학",
+    "영어"
+   ],
+   "n": 5,
+   "msg": "한서고는 2·3학년 선택과목 중 국어·수학·영어를 최대 15학점(5과목)까지만 골라요",
+   "sems": [
+    "2-1",
+    "2-2",
+    "3-1",
+    "3-2"
+   ]
+  },
+  {
+   "type": "minCount",
+   "label": "2·3학년 기술·가정/정보·제2외국어/한문 선택 개수",
+   "groups": [
+    "기술·가정/정보",
+    "제2외국어/한문"
+   ],
+   "n": 4,
+   "msg": "한서고는 2·3학년에 기술·가정/정보·제2외국어/한문 과목을 12학점(4과목) 이상 골라야 해요",
+   "sems": [
+    "2-1",
+    "2-2",
+    "3-1",
+    "3-2"
+   ]
+  }
+ ],
+ "notes": "※ 학기별 교과 학점은 29·29·30·30·28·28(공시 표). 영상 제작 기초(4학점)는 공동교육과정이라 고르면 그 학기 학점이 1 늘어나요.",
+ "summary": {
+  "fixedCredits": 106,
+  "selectCredits": 68,
+  "subjectCredits": 174,
+  "totalCredits": 192,
+  "totalLabel": "192~194"
+ },
+ "warnings": [],
+ "updated": "2026-12-15"
+}

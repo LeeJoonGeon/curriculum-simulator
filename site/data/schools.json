@@ -558,5 +558,109 @@
   "region": "서울 노원구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "gyeongbokg-2026",
+  "name": "경복여자고등학교",
+  "year": 2026,
+  "region": "서울 강서구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "deokwong-2026",
+  "name": "덕원여자고등학교",
+  "year": 2026,
+  "region": "서울 강서구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "dongyang-2026",
+  "name": "동양고등학교",
+  "year": 2026,
+  "region": "서울 강서구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "deungchon-2026",
+  "name": "등촌고등학교",
+  "year": 2026,
+  "region": "서울 강서구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "mapo-2026",
+  "name": "마포고등학교",
+  "year": 2026,
+  "region": "서울 강서구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "myeongdeok-2026",
+  "name": "명덕고등학교",
+  "year": 2026,
+  "region": "서울 강서구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "myeongdeokg-2026",
+  "name": "명덕여자고등학교",
+  "year": 2026,
+  "region": "서울 강서구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "sehyeon-2026",
+  "name": "세현고등학교",
+  "year": 2026,
+  "region": "서울 강서구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "sumyeong-2026",
+  "name": "수명고등학교",
+  "year": 2026,
+  "region": "서울 강서구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "youngil-2026",
+  "name": "영일고등학교",
+  "year": 2026,
+  "region": "서울 강서구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "hangwang-2026",
+  "name": "한광고등학교",
+  "year": 2026,
+  "region": "서울 강서구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "hanseo-2026",
+  "name": "한서고등학교",
+  "year": 2026,
+  "region": "서울 강서구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "hwagok-2026",
+  "name": "화곡고등학교",
+  "year": 2026,
+  "region": "서울 강서구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
  }
 ]
