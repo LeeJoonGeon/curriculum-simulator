@@ -68,6 +68,17 @@
     }
     return summarize();
   };
+  // HWP 안에 그림으로 들어간 표: BinData 그림을 꺼내 화면에 띄움
+  const isImg = (d) => (d[0] === 0x89 && d[1] === 0x50) || (d[0] === 0xFF && d[1] === 0xD8) || (d[0] === 0x42 && d[1] === 0x4D) || (d[0] === 0x47 && d[1] === 0x49);
+  SI.hwpImgs = async (idx) => {
+    const C = cfb(await SI.fetch(idx)); SI.imgs = [];
+    for (const e of C.ents.filter((x) => /^BIN[0-9A-F]+\.\w+$/i.test(x.name)).sort((a, b) => a.name.localeCompare(b.name))) {
+      let d = C.get(e.name); if (!isImg(d)) { const o = await inflate(d); if (o) d = o; }
+      const ext = e.name.split('.').pop().toLowerCase(); SI.imgs.push({ name: e.name, size: d.length, url: URL.createObjectURL(new Blob([d], { type: 'image/' + (ext === 'jpg' ? 'jpeg' : ext) })) });
+    }
+    return SI.imgs.map((x, i) => i + ' ' + x.name + ' ' + x.size).join('\n');
+  };
+  SI.img = async (i, w, top) => { let ov = document.getElementById('__ov'); if (!ov) { ov = document.createElement('div'); ov.id = '__ov'; ov.style.cssText = 'position:fixed;inset:0;z-index:999999;background:#fff;overflow:auto'; document.body.appendChild(ov); } ov.innerHTML = ''; const im = new Image(); im.src = SI.imgs[i].url; await im.decode(); im.style.width = (w || im.naturalWidth) + 'px'; ov.appendChild(im); ov.scrollTop = top || 0; return im.naturalWidth + 'x' + im.naturalHeight; };
   // ---- hwpx ----
   SI.hwpx = async (idx) => {
     if (!window.JSZip) await ld('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
