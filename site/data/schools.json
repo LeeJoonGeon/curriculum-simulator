@@ -750,5 +750,77 @@
   "region": "서울 강동구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "daeseong-2026",
+  "name": "대성고등학교",
+  "year": 2026,
+  "region": "서울 은평구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "dongmyeongg-2026",
+  "name": "동명여자고등학교",
+  "year": 2026,
+  "region": "서울 은평구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "seonilg-2026",
+  "name": "선일여자고등학교",
+  "year": 2026,
+  "region": "서울 은평구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "seonjeong-2026",
+  "name": "선정고등학교",
+  "year": 2026,
+  "region": "서울 은평구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "sindo-2026",
+  "name": "신도고등학교",
+  "year": 2026,
+  "region": "서울 은평구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "yeilg-2026",
+  "name": "예일여자고등학교",
+  "year": 2026,
+  "region": "서울 은평구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "eunpyeong-2026",
+  "name": "은평고등학교",
+  "year": 2026,
+  "region": "서울 은평구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "jingwan-2026",
+  "name": "진관고등학교",
+  "year": 2026,
+  "region": "서울 은평구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "chungam-2026",
+  "name": "충암고등학교",
+  "year": 2026,
+  "region": "서울 은평구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
  }
 ]
