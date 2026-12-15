@@ -173,6 +173,7 @@
           const v = cellValue(ws, r, sc.c, XLSX);
           if (v === null || v === '') return;
           const s = String(v).trim();
+          if (!s) return; // 공백만 있는 칸은 빈칸
           if (/^\[\s*\d+\s*\]$/.test(s)) alt.push(semKey(sc));
           else if (!isNaN(Number(s))) sems.push(semKey(sc));
         });

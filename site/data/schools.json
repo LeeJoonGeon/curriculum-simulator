@@ -206,5 +206,37 @@
   "region": "서울 강남구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "garak-2026",
+  "name": "가락고등학교",
+  "year": 2026,
+  "region": "서울 송파구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "munjeong-2026",
+  "name": "문정고등학교",
+  "year": 2026,
+  "region": "서울 송파구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "munhyeon-2026",
+  "name": "문현고등학교",
+  "year": 2026,
+  "region": "서울 송파구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "bangsan-2026",
+  "name": "방산고등학교",
+  "year": 2026,
+  "region": "서울 송파구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
  }
 ]
