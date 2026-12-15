@@ -662,5 +662,93 @@
   "region": "서울 강서구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "gangdong-2026",
+  "name": "강동고등학교",
+  "year": 2026,
+  "region": "서울 강동구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "gangil-2026",
+  "name": "강일고등학교",
+  "year": 2026,
+  "region": "서울 강동구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "gwangmun-2026",
+  "name": "광문고등학교",
+  "year": 2026,
+  "region": "서울 강동구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "dongbuk-2026",
+  "name": "동북고등학교",
+  "year": 2026,
+  "region": "서울 강동구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "dunchon-2026",
+  "name": "둔촌고등학교",
+  "year": 2026,
+  "region": "서울 강동구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "myeongilg-2026",
+  "name": "명일여자고등학교",
+  "year": 2026,
+  "region": "서울 강동구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "baejae-2026",
+  "name": "배재고등학교",
+  "year": 2026,
+  "region": "서울 강동구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "sangilg-2026",
+  "name": "상일여자고등학교",
+  "year": 2026,
+  "region": "서울 강동구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "seonsa-2026",
+  "name": "선사고등학교",
+  "year": 2026,
+  "region": "서울 강동구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "seongdeok-2026",
+  "name": "성덕고등학교",
+  "year": 2026,
+  "region": "서울 강동구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "hanyoung-2026",
+  "name": "한영고등학교",
+  "year": 2026,
+  "region": "서울 강동구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
  }
 ]
