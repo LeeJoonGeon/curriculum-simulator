@@ -31,6 +31,8 @@
     try { hints = await (await fetch('data/hints.json')).json(); } catch (e) { hints = {}; }
     try { schools = await (await fetch('data/schools.json')).json(); } catch (e) { schools = []; }
     try { guide = await (await fetch('data/guide.json')).json(); } catch (e) { guide = { subjects: {} }; }
+    try { config = await (await fetch('data/config.json')).json(); } catch (e) {}
+    bindReport();
     const local = loadLocalSchool();
     const h = parseHash();
     const all = () => schools.concat(loadLocalSchool() ? [{ id: 'local', name: loadLocalSchool().school + ' (내가 올린 파일)', year: loadLocalSchool().year || 0 }] : []);
@@ -322,6 +324,28 @@
     const d = $('#infoDlg');
     if (e.target === d || e.target.closest('.iclose')) d.close();
   }, true);
+
+  // ---------- 오류 제보 ----------
+  let config = { contactEmail: '' };
+  function reportBody() {
+    return `[종류] ${$('#rpType').value}\n[학교] ${data ? data.school : ''} (${data && data.year ? data.year + '학년도 입학생' : ''})\n[내용]\n${$('#rpText').value}\n\n[페이지] ${location.href}\n[기기] ${navigator.userAgent}`;
+  }
+  function openReport() {
+    const mail = config.contactEmail;
+    $('#rpAddr').innerHTML = mail ? `받는 곳: <b>${esc(mail)}</b> (메일 앱이 열리지 않으면 주소로 직접 보내 주세요)` : '제보 받을 메일 주소를 준비 중입니다. 내용을 복사해 두세요.';
+    $('#rpSend').hidden = !mail;
+    $('#reportDlg').showModal();
+  }
+  function bindReport() {
+    $('#btnReport').onclick = openReport;
+    $('#footReport').onclick = (e) => { e.preventDefault(); openReport(); };
+    $('#rpSend').onclick = (e) => {
+      e.currentTarget.href = 'mailto:' + config.contactEmail + '?subject=' + encodeURIComponent('[선택과목 시뮬레이터 오류 제보] ' + (data ? data.school : '')) + '&body=' + encodeURIComponent(reportBody());
+    };
+    $('#rpCopy').onclick = async () => { try { await navigator.clipboard.writeText(reportBody()); $('#rpCopy').textContent = '복사했어요'; } catch (e) { $('#rpCopy').textContent = '복사 실패'; } setTimeout(() => ($('#rpCopy').textContent = '내용 복사'), 2000); };
+    $('#reportDlg').addEventListener('click', (e) => { if (e.target.id === 'reportDlg' || e.target.closest('.iclose')) $('#reportDlg').close(); });
+    if (config.contactEmail) $('#footMail').innerHTML = ` 연락처: <a href="mailto:${esc(config.contactEmail)}">${esc(config.contactEmail)}</a>`;
+  }
 
   // ---------- 탭 ----------
   function bindTabs() { document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab))); }

@@ -47,6 +47,7 @@
             <button id="btnShare" class="btn">링크로 공유</button>
             <button id="btnPlan" class="btn ghost">이수표 보기</button>
             <button id="btnReset" class="btn ghost">초기화</button>
+            <button id="btnReport" class="btn ghost">오류 제보</button>
           </div>
           <p id="shareMsg" class="muted small" hidden></p>
         </div>
@@ -115,10 +116,18 @@
 </main>
 
 <div id="mbar" class="mbar"></div>
+<dialog id="reportDlg" class="idlg"><button type="button" class="iclose" aria-label="닫기">✕</button>
+  <h3>오류 제보</h3>
+  <p class="muted small">편성표가 학교 안내와 다르거나, 과목 설명·사이트에 문제가 있으면 알려 주세요.</p>
+  <label class="fl">종류<select id="rpType"><option>편성표(과목·학점) 오류</option><option>과목 설명 오류</option><option>사이트 동작 오류</option><option>학교 추가 요청</option><option>기타 의견</option></select></label>
+  <label class="fl">내용<textarea id="rpText" rows="5" placeholder="예) 2학년 2학기 선택과목에 '경제'가 빠져 있어요."></textarea></label>
+  <div class="btns"><a id="rpSend" class="btn" href="#">메일 앱으로 보내기</a><button type="button" id="rpCopy" class="btn ghost">내용 복사</button></div>
+  <p class="muted small" id="rpAddr"></p>
+</dialog>
 <dialog id="infoDlg" class="idlg"><button type="button" class="iclose" aria-label="닫기">✕</button><div class="ib"></div></dialog>
 
 <footer class="wrap muted small foot">
-  학교별 학점 배당표를 바탕으로 만든 비공식 모의 선택 도구입니다. 선택 내용은 이 기기에만 저장됩니다.
+  학교별 학점 배당표를 바탕으로 만든 비공식 모의 선택 도구입니다. 선택 내용은 이 기기에만 저장됩니다.<br>잘못된 내용을 발견하면 <a href="#" id="footReport">오류 제보</a>해 주세요.<span id="footMail"></span>
 </footer>
 
 <script src="vendor/xlsx.full.min.js" defer></script>

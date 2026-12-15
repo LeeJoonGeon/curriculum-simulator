@@ -105,3 +105,5 @@ table.simple{border-collapse:collapse} table.simple th,table.simple td{padding:6
 .idlg dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.idlg dt{color:var(--muted)}.idlg dd{margin:0}
 .idlg h4{margin:12px 0 4px;font-size:15px}.idlg ul{margin:0;padding-left:18px;font-size:14px}
 .idlg .src{margin-top:14px}
+.fl{display:block;font-size:14px;margin:10px 0}.fl select,.fl textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px}
+.btn{text-decoration:none;display:inline-block}
