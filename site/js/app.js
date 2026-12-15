@@ -304,38 +304,50 @@
     const sumRem = (f, desc) => rem.reduce((a, x) => a + best(x, f, desc), 0);
     const sumOf = (gs) => gs.reduce((a, gn) => a + (cur[gn] || 0), 0);
     const lifeNeed = (data.requiredByGroup['교양'] && data.requiredByGroup['교양'].required) || 16;
-    // 남은 묶음별로 가능한 (학점, 국수영, 생활교양) 조합을 정확히 구한 뒤 합쳐 본다
-    let comb = new Map([['0|0|0', [0, 0, 0]]]);
+    const bNow = sumOf(BASIC), lNow = sumOf(LIFE);
+    const lifeDef = Math.max(0, lifeNeed - lNow);
+    // 아직 모자란 교과(군) 필수 학점도 함께 따진다(모자란 만큼까지만 세어 상태 수를 줄임)
+    const defs = Object.keys(data.requiredByGroup).filter((gn) => gn !== '교양').map((gn) => ({ gn, d: data.requiredByGroup[gn].required - (cur[gn] || 0) })).filter((x) => x.d > 0);
+    for (const x of defs) {
+      const mx = sumRem((o) => (o.group === x.gn ? o.credits : 0), true);
+      if (mx < x.d) return `${x.gn} 필수 ${data.requiredByGroup[x.gn].required}학점을 채울 수 없어요`;
+    }
+    const caps = [Infinity, Infinity, lifeDef, ...defs.map((x) => x.d)];
+    const vec = (o) => [o.credits, BASIC.includes(o.group) ? o.credits : 0, LIFE.includes(o.group) ? o.credits : 0, ...defs.map((x) => (o.group === x.gn ? o.credits : 0))];
+    const plus = (p, q) => p.map((v, k) => Math.min(v + q[k], caps[k]));
+    const zero = caps.map(() => 0);
+    // 남은 묶음별로 가능한 (학점, 국수영, 생활교양, 모자란 교과군…) 조합을 정확히 구한 뒤 합쳐 본다
+    let comb = new Map([[zero.join('|'), zero]]); let partial = false;
     for (const x of rem) {
       if (!x.r) continue;
       const g = x.g; const have = [...pk[g.id]].reduce((a, i) => a + g.options[i].credits, 0);
-      let st = [new Map([['0|0|0', [0, 0, 0]]])];
+      const st = [new Map([[zero.join('|'), zero]])];
       for (let c = 0; c < x.r; c++) st.push(new Map());
       x.av.forEach((o) => {
-        const v = [o.credits, BASIC.includes(o.group) ? o.credits : 0, LIFE.includes(o.group) ? o.credits : 0];
-        for (let c = x.r - 1; c >= 0; c--) st[c].forEach((a) => { const n = [a[0] + v[0], a[1] + v[1], a[2] + v[2]]; st[c + 1].set(n.join('|'), n); });
+        const v = vec(o);
+        for (let c = x.r - 1; c >= 0; c--) st[c].forEach((a) => { const n = plus(a, v); st[c + 1].set(n.join('|'), n); });
       });
       let opts = [...st[x.r].values()];
       if (g.totalMax) opts = opts.filter((a) => have + a[0] >= g.totalCredits && have + a[0] <= g.totalMax);
       if (!opts.length) return `${SEM_LABEL(g.semester)} 묶음을 ${g.totalCredits}~${g.totalMax}학점으로 맞출 수 없어요`;
       const nx = new Map();
-      comb.forEach((a) => opts.forEach((b) => { const n = [a[0] + b[0], a[1] + b[1], Math.min(a[2] + b[2], 999)]; nx.set(n.join('|'), n); }));
+      comb.forEach((a) => opts.forEach((b) => { const n = plus(a, b); nx.set(n.join('|'), n); }));
       comb = nx;
-      if (comb.size > 20000) break; // 안전장치
+      if (comb.size > 20000) { partial = true; break; } // 안전장치: 너무 많으면 정확한 검사는 건너뜀
     }
-    const bNow = sumOf(BASIC), lNow = sumOf(LIFE);
-    const states = [...comb.values()];
-    const okB = states.filter((a) => bNow + a[1] <= basicCap(curTotal + a[0]));
-    if (!okB.length) { const mn = Math.min(...states.map((a) => bNow + a[1])); return `국·수·영이 최소 ${mn}학점이 되어 상한을 넘어요`; }
-    if (!okB.some((a) => lNow + a[2] >= lifeNeed)) {
-      if (!states.some((a) => lNow + a[2] >= lifeNeed)) return `기술·가정/정보·제2외국어/한문·교양을 ${lifeNeed}학점까지 채울 수 없어요`;
-      return `국·수·영 상한과 기술·가정/정보·제2외국어/한문·교양 ${lifeNeed}학점을 함께 맞출 수 없어요`;
-    }
-    for (const gn of Object.keys(data.requiredByGroup)) {
-      if (gn === '교양') continue;
-      const need = data.requiredByGroup[gn].required;
-      const mx = (cur[gn] || 0) + sumRem((o) => (o.group === gn ? o.credits : 0), true);
-      if (mx < need) return `${gn} 필수 ${need}학점을 채울 수 없어요`;
+    if (!partial) {
+      const states = [...comb.values()];
+      const okB = states.filter((a) => bNow + a[1] <= basicCap(curTotal + a[0]));
+      if (!okB.length) { const mn = Math.min(...states.map((a) => bNow + a[1])); return `국·수·영이 최소 ${mn}학점이 되어 상한을 넘어요`; }
+      const okL = okB.filter((a) => a[2] >= lifeDef);
+      if (!okL.length) {
+        if (!states.some((a) => a[2] >= lifeDef)) return `기술·가정/정보·제2외국어/한문·교양을 ${lifeNeed}학점까지 채울 수 없어요`;
+        return `국·수·영 상한과 기술·가정/정보·제2외국어/한문·교양 ${lifeNeed}학점을 함께 맞출 수 없어요`;
+      }
+      if (!okL.some((a) => defs.every((x, k) => a[3 + k] >= x.d))) {
+        const bad = defs.find((x, k) => !okL.some((a) => a[3 + k] >= x.d)) || defs[0];
+        return `${bad.gn} 필수 ${data.requiredByGroup[bad.gn].required}학점을 다른 졸업 요건과 함께 채울 수 없어요`;
+      }
     }
     for (const r of data.rules || []) {
       const now = ruleCount(r, pk);
