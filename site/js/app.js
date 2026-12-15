@@ -45,21 +45,42 @@
     const all = () => schools.concat(loadLocalSchool() ? [{ id: 'local', name: loadLocalSchool().school + ' (내가 올린 파일)', year: loadLocalSchool().year || 0 }] : []);
     const first = (h && all().some((s) => s.id === h.s) && h.s) || (schools[0] && schools[0].id) || (local && 'local');
     if (!first) { $('#groups').innerHTML = '<div class="card">등록된 학교가 없습니다.</div>'; return; }
-    const ysel = $('#yearSelect'), sel = $('#schoolSelect');
-    fillYears = (yearWanted) => {
-      const years = [...new Set(all().map((s) => s.year).filter(Boolean))].sort((a, b) => b - a);
+    const ysel = $('#yearSelect'), dsel = $('#sidoSelect'), gsel = $('#guSelect'), sel = $('#schoolSelect');
+    const regionOf = (x) => { if (x.id === 'local') return ['내 파일', '']; const r = (x.region || '').trim().split(/\s+/); return [r[0] || '기타', r.slice(1).join(' ')]; };
+    const inYear = () => { const y = +ysel.value; return all().filter((x) => !y || x.year === y || (x.id === 'local' && !x.year)); };
+    const opts = (arr, cur) => arr.map((v) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v || '전체')}</option>`).join('');
+    const ko = (a, b) => a.localeCompare(b, 'ko');
+    fillYears = (yearWanted, idWanted) => {
+      const years = [...new Set(all().map((x) => x.year).filter(Boolean))].sort((a, b) => b - a);
       ysel.innerHTML = years.map((y) => `<option value="${y}">${y}학년도 입학생</option>`).join('');
       if (yearWanted) ysel.value = String(yearWanted);
-      fillSchools();
+      fillSidos(idWanted);
     };
-    const fillSchools = () => {
-      const y = +ysel.value;
-      sel.innerHTML = all().filter((s) => !y || s.year === y || (s.id === 'local' && !s.year)).sort((a, b) => a.name.localeCompare(b.name, 'ko'))
-        .map((s) => `<option value="${esc(s.id)}">${esc(s.name)}${s.region && s.id !== 'local' ? ' · ' + esc(s.region.replace(/^서울\s*/, '')) : ''}</option>`).join('');
+    const fillSidos = (idWanted) => {
+      const want = idWanted ? all().find((x) => x.id === idWanted) : null;
+      const sidos = [...new Set(inYear().map((x) => regionOf(x)[0]))].sort(ko);
+      dsel.innerHTML = opts(sidos, want ? regionOf(want)[0] : dsel.value);
+      fillGus(idWanted);
     };
-    ysel.addEventListener('change', () => { fillSchools(); if (sel.value) loadSchool(sel.value); });
+    const fillGus = (idWanted) => {
+      const want = idWanted ? all().find((x) => x.id === idWanted) : null;
+      const gus = [...new Set(inYear().filter((x) => regionOf(x)[0] === dsel.value).map((x) => regionOf(x)[1]).filter(Boolean))].sort(ko);
+      gsel.innerHTML = (gus.length > 1 ? '<option value="">구 전체</option>' : '') + opts(gus, want ? regionOf(want)[1] : gsel.value);
+      gsel.hidden = !gus.length;
+      fillSchools(idWanted);
+    };
+    const fillSchools = (idWanted) => {
+      sel.innerHTML = inYear().filter((x) => regionOf(x)[0] === dsel.value && (!gsel.value || regionOf(x)[1] === gsel.value)).sort((a, b) => ko(a.name, b.name))
+        .map((x) => `<option value="${esc(x.id)}">${esc(x.name)}${!gsel.value && regionOf(x)[1] ? ' · ' + esc(regionOf(x)[1]) : ''}</option>`).join('');
+      if (idWanted) sel.value = idWanted;
+    };
+    window.__pickSchool = (id) => fillYears((all().find((x) => x.id === id) || {}).year, id);
+    const go = () => { if (sel.value && (!data || sel.value !== data.id)) loadSchool(sel.value); };
+    ysel.addEventListener('change', () => { fillSidos(); go(); });
+    dsel.addEventListener('change', () => { fillGus(); go(); });
+    gsel.addEventListener('change', () => { fillSchools(); go(); });
     sel.addEventListener('change', () => loadSchool(sel.value));
-    fillYears((all().find((s) => s.id === first) || {}).year);
+    fillYears((all().find((s) => s.id === first) || {}).year, first);
     sel.value = first;
     await loadSchool(first, h && h.s === first ? h.p : null, h && h.s === first ? h.a : null);
 
@@ -491,13 +512,14 @@
     const run = () => renderCompare();
     ['#cmpGroup', '#cmpQuery', '#cmpFixed'].forEach((s) => { const el = $(s); if (el) el.addEventListener('input', run); });
     document.querySelector('.tabs button[data-tab="compare"]').addEventListener('click', run);
-    $('#yearSelect').addEventListener('change', () => { if ($('#tab-compare').classList.contains('on')) run(); });
+    ['#yearSelect', '#sidoSelect', '#guSelect'].forEach((id) => $(id).addEventListener('change', () => { if ($('#tab-compare').classList.contains('on')) run(); }));
   }
   async function renderCompare() {
     const box = $('#cmpTable'); if (!box) return;
     const year = +$('#yearSelect').value;
-    const list = schools.filter((x) => x.year === year).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-    $('#cmpTitle').textContent = `${year}학년도 입학생 · ${list.length}개 학교`;
+    const sido = $('#sidoSelect').value, gu = $('#guSelect').value;
+    const list = schools.filter((x) => x.year === year && (x.region || '').startsWith(sido) && (!gu || (x.region || '').split(/\s+/).slice(1).join(' ') === gu)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    $('#cmpTitle').textContent = `${year}학년도 입학생 · ${sido} ${gu || ''} · ${list.length}개 학교`.replace(/\s+/g, ' ');
     if (list.length < 2) { box.innerHTML = '<p class="muted">같은 입학년도에 등록된 학교가 2곳 이상일 때 비교할 수 있어요.</p>'; return; }
     box.innerHTML = '<p class="muted">불러오는 중…</p>';
     const ds = await Promise.all(list.map(async (x) => cmpCache[x.id] || (cmpCache[x.id] = await (await fetch('data/' + x.id + '.json')).json())));
@@ -522,7 +544,7 @@
     });
     h += `</tbody></table>`;
     box.innerHTML = rows.length ? h : '<p class="muted">조건에 맞는 과목이 없어요.</p>';
-    box.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', async () => { $('#schoolSelect').value = b.dataset.go; await loadSchool(b.dataset.go); showTab('select'); }));
+    box.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', async () => { window.__pickSchool(b.dataset.go); await loadSchool(b.dataset.go); showTab('select'); }));
   }
 
   // ---------- 과목 설명 ----------
@@ -564,6 +586,8 @@
     };
     $('#rpCopy').onclick = async () => { try { await navigator.clipboard.writeText(reportBody()); $('#rpCopy').textContent = '복사했어요'; } catch (e) { $('#rpCopy').textContent = '복사 실패'; } setTimeout(() => ($('#rpCopy').textContent = '내용 복사'), 2000); };
     $('#reportDlg').addEventListener('click', (e) => { if (e.target.id === 'reportDlg' || e.target.closest('.iclose')) $('#reportDlg').close(); });
+    $('#topReport').onclick = (e) => { e.preventDefault(); openReport(); };
+    if (config.contactEmail) $('#topMail').innerHTML = `<a href="mailto:${esc(config.contactEmail)}">✉ ${esc(config.contactEmail)}</a>`;
     if (config.contactEmail) $('#footMail').innerHTML = ` 연락처: <a href="mailto:${esc(config.contactEmail)}">${esc(config.contactEmail)}</a>`;
   }
 
@@ -588,8 +612,7 @@
         d.id = 'local';
         localStorage.setItem('sim:localdata', JSON.stringify(d));
         log.textContent = `✓ ${d.school}\n시트: ${d.sourceSheet}\n학교지정 ${d.fixed.length}과목 (${d.summary.fixedCredits}학점)\n선택 묶음: ${d.groups.map((g) => `${SEM_LABEL(g.semester)} 택${g.pick}/${g.options.length}`).join(', ')}\n총 ${d.summary.totalCredits}학점` + (d.warnings.length ? '\n\n주의:\n- ' + d.warnings.join('\n- ') : '');
-        fillYears(d.year);
-        $('#schoolSelect').value = 'local';
+        window.__pickSchool('local');
         try { localStorage.removeItem('sim:picks:local'); } catch (er) {}
         await loadSchool('local');
         showTab('select');
