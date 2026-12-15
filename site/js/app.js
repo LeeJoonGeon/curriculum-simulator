@@ -19,6 +19,9 @@
   let alt = new Set();  // 교차 이수: 다른 학기로 바꾼 학교지정 과목 index
   let majors = { presets: [] }; let majorId = '';
   let hideRemote = false;
+  let noGirls = false;
+  let undoPicks = null;  // 추천 채우기 직전 선택
+  const isGirls = (x) => /여자고등학교|여고$/.test((x && (x.name || x.school)) || '');
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   let hints = {};
   let guide = { subjects: {} }; // 과목 설명 PDF
@@ -32,12 +35,14 @@
     $('#btnShare').onclick = share;
     $('#btnPlan').onclick = () => showTab('plan');
     $('#fileInput').addEventListener('change', onUpload);
-    try { hints = await (await fetch('data/hints.json')).json(); } catch (e) { hints = {}; }
-    try { schools = await (await fetch('data/schools.json')).json(); } catch (e) { schools = []; }
-    try { guide = await (await fetch('data/guide.json')).json(); } catch (e) { guide = { subjects: {} }; }
-    try { config = await (await fetch('data/config.json')).json(); } catch (e) {}
-    try { majors = await (await fetch('data/majors.json')).json(); } catch (e) { majors = { presets: [] }; }
-    majorId = LS.get('sim:major', ''); hideRemote = LS.get('sim:hideRemote', false);
+    const getJ = (u, d) => fetch(u).then((r) => (r.ok ? r.json() : d)).catch(() => d);
+    let cfg;
+    [hints, schools, guide, cfg, majors] = await Promise.all([getJ('data/hints.json', {}), getJ('data/schools.json', []), getJ('data/guide.json', { subjects: {} }), getJ('data/config.json', null), getJ('data/majors.json', { presets: [] })]);
+    if (cfg) config = cfg;
+    if (!majors || !majors.presets) majors = { presets: [] };
+    majorId = LS.get('sim:major', ''); hideRemote = LS.get('sim:hideRemote', false); noGirls = LS.get('sim:noGirls', false);
+    $('#btnPng').onclick = savePlanPng;
+    $('#btnUploadJump').onclick = () => { showTab('table'); const c = $('#uploadCard'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); };
     bindCompare();
     bindReport();
     const local = loadLocalSchool();
@@ -70,7 +75,7 @@
       fillSchools(idWanted);
     };
     const fillSchools = (idWanted) => {
-      sel.innerHTML = inYear().filter((x) => regionOf(x)[0] === dsel.value && (!gsel.value || regionOf(x)[1] === gsel.value)).sort((a, b) => ko(a.name, b.name))
+      sel.innerHTML = inYear().filter((x) => regionOf(x)[0] === dsel.value && (!gsel.value || regionOf(x)[1] === gsel.value) && (!noGirls || !isGirls(x) || x.id === idWanted)).sort((a, b) => ko(a.name, b.name))
         .map((x) => `<option value="${esc(x.id)}">${esc(x.name)}${!gsel.value && regionOf(x)[1] ? ' · ' + esc(regionOf(x)[1]) : ''}</option>`).join('');
       if (idWanted) sel.value = idWanted;
     };
@@ -80,6 +85,9 @@
     dsel.addEventListener('change', () => { fillGus(); go(); });
     gsel.addEventListener('change', () => { fillSchools(); go(); });
     sel.addEventListener('change', () => loadSchool(sel.value));
+    const ng = $('#noGirls'), ng2 = $('#cmpNoGirls'); ng.checked = ng2.checked = noGirls;
+    const setGirls = (v) => { noGirls = v; ng.checked = ng2.checked = v; LS.set('sim:noGirls', v); const cur = data && all().find((x) => x.id === data.id); fillSchools(cur && !(v && isGirls(cur)) ? cur.id : undefined); if (!sel.value && sel.options.length) sel.value = sel.options[0].value; go(); if ($('#tab-compare').classList.contains('on')) renderCompare(); };
+    ng.addEventListener('change', () => setGirls(ng.checked)); ng2.addEventListener('change', () => setGirls(ng2.checked));
     fillYears((all().find((s) => s.id === first) || {}).year, first);
     sel.value = first;
     await loadSchool(first, h && h.s === first ? h.p : null, h && h.s === first ? h.a : null);
@@ -104,8 +112,9 @@
     data.groups.forEach((g) => (picks[g.id] = new Set()));
     alt = new Set();
     data._pairs = altPairs();
-    if (encodedPicks) { decodePicks(encodedPicks); if (encodedAlt) { const m = parseInt(encodedAlt, 36) || 0; data.fixed.forEach((_, i) => { if (Math.floor(m / 2 ** i) % 2) alt.add(i); }); } }
+    if (encodedPicks) { decodePicks(encodedPicks); if (encodedAlt) { const m = b36(encodedAlt); data.fixed.forEach((s, i) => { if (hasBit(m, i) && s.altSemesters) alt.add(i); }); } }
     else restore();
+    undoPicks = null;
     const banner = $('#schoolBanner');
     if (id === 'local') { banner.hidden = false; banner.textContent = '내가 올린 배당표로 보는 중입니다. 이 학교는 링크 공유가 되지 않고, 이 기기에서만 보입니다.'; }
     else if (data.warnings && data.warnings.length) { banner.hidden = false; banner.textContent = '배당표 변환 참고: ' + data.warnings.join(' / '); }
@@ -130,10 +139,12 @@
       (o._alt || []).forEach((i) => { if (data.fixed[i] && data.fixed[i].altSemesters) alt.add(i); });
     } catch (e) {}
   }
-  function encodePicks() {
-    return data.groups.map((g) => { let m = 0; picks[g.id].forEach((i) => (m += 2 ** i)); return m.toString(36); }).join('.');
-  }
-  function encodeAlt() { let m = 0; alt.forEach((i) => (m += 2 ** i)); return m.toString(36); }
+  // 공유 링크: 묶음별 선택을 비트마스크(36진수)로. 과목이 53개를 넘어도 정확하도록 BigInt 사용
+  const bitsOf = (set) => { let m = 0n; set.forEach((i) => (m |= 1n << BigInt(i))); return m.toString(36); };
+  const b36 = (str) => { let m = 0n; for (const ch of String(str || '').toLowerCase()) { const d = parseInt(ch, 36); if (Number.isNaN(d)) return 0n; m = m * 36n + BigInt(d); } return m; };
+  const hasBit = (m, i) => ((m >> BigInt(i)) & 1n) === 1n;
+  function encodePicks() { return data.groups.map((g) => bitsOf(picks[g.id])).join('.'); }
+  function encodeAlt() { return bitsOf(alt); }
   // 교차 이수 짝: A(1-1, 교차 1-2) ↔ B(1-2, 교차 1-1)
   function altPairs() {
     const out = [], seen = new Set();
@@ -149,8 +160,8 @@
   function decodePicks(p) {
     p.split('.').forEach((part, gi) => {
       const g = data.groups[gi]; if (!g) return;
-      const m = parseInt(part, 36) || 0;
-      g.options.forEach((_, i) => { if (Math.floor(m / 2 ** i) % 2) picks[g.id].add(i); });
+      const m = b36(part);
+      g.options.forEach((_, i) => { if (hasBit(m, i)) picks[g.id].add(i); });
     });
   }
   function parseHash() {
@@ -281,6 +292,31 @@
   }
   const isRemote = (o) => badgesOf(o).some((b) => b[1] === 'b-on' || b[1] === 'b-co');
 
+  // ---------- 평가 방식 (2025 고1부터: 대부분 성취도 A~E + 석차 5등급) ----------
+  // rank: 5등급 산출, abs: A~E만, ac: A~C만(체육·예술), p: P(교양·과학탐구실험), null: 확인 안 됨
+  const RANK_GROUPS = ['국어', '수학', '영어', '사회', '과학', '기술·가정/정보', '제2외국어/한문'];
+  const EVAL_TIP = { abs: '성취도 A~E만 나오고 석차등급은 없어요', ac: '성취도 A~C만 나오고 석차등급은 없어요', p: '이수 여부(P)만 기록돼요. 석차등급은 없어요' };
+  function evalKind(o) {
+    if (/추가 이수 안 함/.test(o.name)) return 'none';
+    const g = guideOf(o.name);
+    if (g && g.eval) { if (/5등급/.test(g.eval)) return 'rank'; if (/A~C/.test(g.eval)) return 'ac'; if (/A~E/.test(g.eval)) return 'abs'; if (/P/.test(g.eval)) return 'p'; }
+    if (/^과학탐구실험/.test(key(o.name))) return 'p';
+    if (o.group === '체육' || o.group === '예술') return 'ac';
+    if (o.group === '교양') return 'p';
+    if (o.type === '공통') return 'rank';
+    if ((o.type === '일반' || o.type === '진로') && RANK_GROUPS.includes(o.group)) return 'rank';
+    return null;
+  }
+  const evalBadge = (o) => { const k = evalKind(o); return EVAL_TIP[k] ? `<span class="bdg b-ab" title="${esc(EVAL_TIP[k])}">절대평가</span>` : ''; };
+
+  // ---------- 짧은 안내 (모바일 탭용) ----------
+  let toastT = null;
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.hidden = false;
+    requestAnimationFrame(() => t.classList.add('on'));
+    clearTimeout(toastT); toastT = setTimeout(() => { t.classList.remove('on'); setTimeout(() => (t.hidden = true), 250); }, 4500);
+  }
+
   // ---------- 학교별 특수 규칙 ----------
   function ruleCount(r, pk) {
     let n = 0;
@@ -298,6 +334,9 @@
     data.fixed.forEach(add); data.groups.forEach((g) => pk[g.id].forEach((i) => add(g.options[i])));
     const rem = data.groups.map((g) => ({ g, r: g.pick - pk[g.id].size, av: g.options.filter((o, i) => !pk[g.id].has(i) && !used.has(key(o.name))) }));
     if (rem.some((x) => x.r < 0)) return null;
+    // 다 고른 묶음도 학점 범위(예: 택5, 16~18학점)를 지켰는지 본다
+    const offRange = rem.find((x) => !x.r && x.g.totalMax && (() => { const t = [...pk[x.g.id]].reduce((a, i) => a + x.g.options[i].credits, 0); return t < x.g.totalCredits || t > x.g.totalMax; })());
+    if (offRange) return `${SEM_LABEL(offRange.g.semester)} 묶음 합계가 ${offRange.g.totalCredits}~${offRange.g.totalMax}학점을 벗어나요`;
     const short = rem.find((x) => x.av.length < x.r);
     if (short) return `${SEM_LABEL(short.g.semester)} 묶음에 고를 수 있는 과목이 모자라요`;
     const best = (x, f, desc) => x.av.map(f).sort((a, b) => (desc ? b - a : a - b)).slice(0, x.r).reduce((a, b) => a + b, 0);
@@ -445,6 +484,7 @@
 
     const anyRemote = data.groups.some((g) => g.options.some(isRemote));
     if (anyRemote) html += `<label class="filter small"><input type="checkbox" id="hideRemote" ${hideRemote ? 'checked' : ''}> 온라인학교·공동교육과정 과목 숨기기 <span class="muted">(우리 학교 교실 수업만 보기)</span></label>`;
+    html += `<p class="legend muted small"><span class="bdg b-ab">절대평가</span> 표시 과목은 석차등급 없이 성취도만 나와요. 나머지는 성취도(A~E)와 5등급이 함께 나와요. 과목에 ⚠가 붙으면 눌러서 이유를 확인하세요.</p>`;
     const baseStuck = analyze(picks); riskMemo = new Map();
     data.groups.forEach((g) => {
       const n = picks[g.id].size;
@@ -465,8 +505,9 @@
         if (hideRemote && !on && isRemote(o)) return;
         const risk = !on && !dis && !baseStuck ? riskOf(g.id, i) : null;
         const bd = badgesOf(o);
-        html += `<span class="chip ${on ? 'on' : ''} ${dis ? 'dis' : ''} ${risk ? 'risk' : ''}" role="checkbox" tabindex="0" aria-checked="${on}" data-g="${g.id}" data-i="${i}" title="${esc(elsewhere ? '다른 학기에서 이미 선택한 과목' : risk ? '이 과목을 고르면 졸업 요건을 맞출 수 없어요: ' + risk : (o.note || ''))}">
-          ${o.type ? `<span class="tag t-${esc(o.type)}">${esc(o.type)}</span>` : ''}${esc(o.name)}<span class="cr">${o.credits}</span>${bd.map((b) => `<span class="bdg ${b[1]}">${b[0]}</span>`).join('')}${risk ? '<span class="rk" aria-label="주의">⚠</span>' : ''}${elsewhere && !on ? '<span class="dup">선택됨</span>' : ''}${infoLink(o.name)}</span>`;
+        const why = elsewhere && !on ? (ev.fixedNames.has(k) ? '학교지정 과목으로 이미 듣는 과목이에요' : '다른 학기 묶음에서 이미 고른 과목이에요. 같은 과목은 한 번만 들을 수 있어요') : full ? `이 묶음은 ${g.pick}과목을 다 골랐어요. 고른 과목 하나를 빼면 바꿀 수 있어요` : '';
+        html += `<span class="chip ${on ? 'on' : ''} ${dis ? 'dis' : ''} ${risk ? 'risk' : ''}" role="checkbox" tabindex="0" aria-checked="${on}" data-g="${g.id}" data-i="${i}"${why ? ` data-why="${esc(why)}"` : ''} title="${esc(why || (risk ? '이 과목을 고르면 졸업 요건을 맞출 수 없어요: ' + risk : (o.note || '')))}">
+          ${o.type ? `<span class="tag t-${esc(o.type)}">${esc(o.type)}</span>` : ''}${esc(o.name)}<span class="cr">${o.credits}</span>${bd.map((b) => `<span class="bdg ${b[1]}">${b[0]}</span>`).join('')}${evalBadge(o)}${risk ? `<button type="button" class="rk" data-risk="${esc(risk)}" aria-label="주의: 이유 보기">⚠</button>` : ''}${elsewhere && !on ? '<span class="dup">선택됨</span>' : ''}${infoLink(o.name)}</span>`;
       });
       if (cur !== null) html += '</div></div>';
       html += '</div>';
@@ -478,7 +519,7 @@
       ids.forEach((i) => (on ? alt.add(i) : alt.delete(i))); save(); renderAll();
     }));
     box.querySelectorAll('.chip').forEach((el) => {
-      const act = (e) => { if (e && e.target.closest('.info')) return; toggle(el.dataset.g, +el.dataset.i, el.classList.contains('dis')); };
+      const act = (e) => { if (e && e.target.closest('.info, .rk')) return; if (el.classList.contains('dis') && !el.classList.contains('on')) { if (el.dataset.why) toast(el.dataset.why); return; } toggle(el.dataset.g, +el.dataset.i, false); };
       el.addEventListener('click', act);
       el.addEventListener('keydown', (e) => { if (e.target !== el) return; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); act(); } });
     });
@@ -486,6 +527,7 @@
 
   function toggle(gid, i, disabled) {
     const s = picks[gid];
+    undoPicks = null;
     if (s.has(i)) s.delete(i);
     else { if (disabled) return; s.add(i); }
     save();
@@ -505,6 +547,7 @@
     $('#mbar').innerHTML = `<span>학점 <b>${ev.total}/${ev.target}</b></span><span>과목 <b>${pickedN}/${needN}</b></span><span class="st ${st[0]}">${st[1]}</span>`;
     $('#mbar').onclick = () => { showTab('select'); };
     renderMajor(ev);
+    renderSlots();
     $('#hintsBox').innerHTML = ev.soft.length ? `<details class="small"><summary>과목 순서 참고 ${ev.soft.length}건</summary><ul>${ev.soft.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></details>` : '';
   }
 
@@ -515,13 +558,85 @@
     const sum = (k) => perSem[k].reduce((a, s) => a + s.credits, 0);
     let h = `<table class="grid"><thead><tr>${SEMS.map((k) => `<th>${SEM_LABEL(k)}</th>`).join('')}</tr></thead><tbody><tr>`;
     h += SEMS.map((k) => `<td style="vertical-align:top"><div class="plan-cell">${perSem[k].sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)).map((s) => `<span class="${s.fixed ? '' : 'mine'}">${esc(s.name)} <small>${s.credits}</small></span>`).join('')}</div></td>`).join('');
-    h += `</tr></tbody><tfoot><tr>${SEMS.map((k) => `<td>교과 ${sum(k)} + 창체 ${creOf(k)} = ${sum(k) + creOf(k)}</td>`).join('')}</tr></tfoot></table>`;
+    const es = evalStats(ev.list);
+    h += `</tr></tbody><tfoot><tr>${SEMS.map((k) => `<td>교과 ${sum(k)} + 창체 ${creOf(k)} = ${sum(k) + creOf(k)}</td>`).join('')}</tr>
+      <tr class="evrow">${SEMS.map((k) => `<td>5등급 ${es.bySem[k].rank}과목${es.bySem[k].abs ? ` · 절대평가 ${es.bySem[k].abs}` : ''}${es.bySem[k].unk ? ` · 확인 필요 ${es.bySem[k].unk}` : ''}</td>`).join('')}</tr></tfoot></table>`;
     $('#planTable').innerHTML = `<div style="padding:10px 12px"><b>${esc(data.school)}</b> · 총 ${ev.total}학점 <span class="muted small">(파란색 = 내가 고른 과목)</span></div>` + h;
+    $('#evalSum').innerHTML = `<b>평가 방식 요약</b> · 3년 동안 석차등급(5등급)이 나오는 과목 <b>${es.rank}</b>개, 석차등급 없이 성취도만 나오는 과목 <b>${es.abs}</b>개${es.unk ? `, 확인이 필요한 과목 ${es.unk}개(${esc(es.unkNames.join(', '))})` : ''}.
+      <span class="muted">2025학년도 고1부터 대부분의 과목은 성취도(A~E)와 5등급이 함께 나오고, 사회·과학 융합선택 9과목과 체육·예술(A~C), 교양·과학탐구실험(P)은 석차등급이 없어요. 학교 개설 과목은 학교 안내를 확인하세요.</span>`;
     const maxG = Math.max(...Object.values(ev.byG), 1);
     $('#groupBars').innerHTML = `<div class="card"><h3>교과(군)별 이수 학점</h3><div class="bars">${GROUP_ORDER.filter((g) => ev.byG[g]).map((g) => {
       const req = g === '교양' ? null : (data.requiredByGroup[g] || {}).required;
       return `<span>${esc(g)}</span><div class="bar"><i style="width:${(ev.byG[g] / maxG) * 100}%"></i></div><span>${ev.byG[g]}${req ? `<span class="muted">/${req}</span>` : ''}</span>`;
     }).join('')}</div></div>`;
+  }
+
+  function evalStats(list) {
+    const bySem = {}; SEMS.forEach((k) => (bySem[k] = { rank: 0, abs: 0, unk: 0 }));
+    let rank = 0, abs = 0, unk = 0; const unkNames = [];
+    list.forEach((s) => {
+      const k = evalKind(s); if (k === 'none') return;
+      const b = bySem[s.sem] || { rank: 0, abs: 0, unk: 0 };
+      if (k === 'rank') { b.rank++; rank++; } else if (k) { b.abs++; abs++; } else { b.unk++; unk++; unkNames.push(s.name); }
+    });
+    return { bySem, rank, abs, unk, unkNames };
+  }
+
+  // ---------- 3년 이수표 이미지(PNG) ----------
+  function savePlanPng() {
+    if (!data) return;
+    const ev = evaluate(); const es = evalStats(ev.list);
+    const perSem = {}; SEMS.forEach((k) => (perSem[k] = []));
+    ev.list.forEach((x) => x.sem && perSem[x.sem] && perSem[x.sem].push(x));
+    SEMS.forEach((k) => perSem[k].sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)));
+    const creOf = (k) => (data.creativeBySem ? data.creativeBySem[SEMS.indexOf(k)] : data.creativeCredits / 6);
+    const F = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Pretendard",sans-serif';
+    const W = 1240, pad = 28, colW = (W - pad * 2) / 6, rowH = 30, top = 128;
+    const maxN = Math.max(...SEMS.map((k) => perSem[k].length), 1);
+    const H = top + 40 + maxN * rowH + 130;
+    const c = document.createElement('canvas'); const sc = 2; c.width = W * sc; c.height = H * sc;
+    const x = c.getContext('2d'); x.scale(sc, sc);
+    const rr = (px, py, w, h, r) => { x.beginPath(); if (x.roundRect) x.roundRect(px, py, w, h, r); else x.rect(px, py, w, h); };
+    const fit = (t, w) => { if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#1d2330'; x.font = `700 26px ${F}`; x.fillText(data.school + ' 3년 이수표', pad, 48);
+    x.fillStyle = '#6b7385'; x.font = `400 15px ${F}`;
+    const st = ev.errors ? `확인할 문제 ${ev.errors}건` : ev.allPicked ? '졸업 요건을 모두 채운 시간표' : '아직 고르는 중';
+    x.fillText(`${data.year ? data.year + '학년도 입학생 · ' : ''}총 ${ev.total}학점 · ${st} · 5등급 과목 ${es.rank}개 · 절대평가 ${es.abs}개`, pad, 76);
+    x.fillStyle = '#2f5bd3'; rr(pad, 92, 14, 14, 3); x.fill(); x.fillStyle = '#6b7385'; x.font = `400 13px ${F}`; x.fillText('내가 고른 과목', pad + 20, 104);
+    x.fillStyle = '#eef0f4'; rr(pad + 130, 92, 14, 14, 3); x.fill(); x.fillStyle = '#6b7385'; x.fillText('학교지정 과목', pad + 150, 104);
+    SEMS.forEach((k, ci) => {
+      const cx = pad + ci * colW;
+      x.fillStyle = '#f3f5f9'; rr(cx + 3, top, colW - 6, 32, 6); x.fill();
+      x.fillStyle = '#1d2330'; x.font = `600 15px ${F}`; x.fillText(SEM_LABEL(k), cx + 12, top + 21);
+      perSem[k].forEach((sb, ri) => {
+        const y = top + 40 + ri * rowH;
+        x.fillStyle = sb.fixed ? '#f1f3f7' : '#e8eefc'; rr(cx + 3, y, colW - 6, rowH - 4, 6); x.fill();
+        x.fillStyle = sb.fixed ? '#1d2330' : '#2f5bd3'; x.font = `${sb.fixed ? 400 : 600} 13.5px ${F}`;
+        x.fillText(fit(sb.name, colW - 44), cx + 10, y + 18);
+        x.fillStyle = '#6b7385'; x.font = `400 12px ${F}`; x.textAlign = 'right'; x.fillText(String(sb.credits), cx + colW - 12, y + 18); x.textAlign = 'left';
+      });
+      const sum = perSem[k].reduce((a, sb) => a + sb.credits, 0);
+      const fy = top + 40 + maxN * rowH + 8;
+      x.fillStyle = '#1d2330'; x.font = `600 13px ${F}`; x.fillText(`교과 ${sum} + 창체 ${creOf(k)}`, cx + 10, fy + 14);
+      x.fillStyle = '#6b7385'; x.font = `400 12px ${F}`; x.fillText(`5등급 ${es.bySem[k].rank}과목`, cx + 10, fy + 32);
+    });
+    const url = location.origin + location.pathname;
+    x.fillStyle = '#9aa1af'; x.font = `400 12.5px ${F}`;
+    x.fillText('모의 체험 결과예요. 실제 개설·수강신청은 학교 안내를 따르세요.', pad, H - 40);
+    x.fillText('고교 선택과목 시뮬레이터 · ' + url.replace(/^https?:\/\//, ''), pad, H - 20);
+    const name = `${data.school}_3년이수표.png`;
+    c.toBlob(async (blob) => {
+      if (!blob) { toast('이미지를 만들지 못했어요. 인쇄 / PDF 저장을 이용해 주세요.'); return; }
+      try {
+        const file = new File([blob], name, { type: 'image/png' });
+        if (/Mobi/.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      // 일부 브라우저는 한글 파일 이름을 무시하고 'download'로 저장하므로 내려받기는 영문 이름으로
+      const fn = `${String(data.id).replace(/[^a-z0-9-]/gi, '') || 'school'}-3year-plan.png`;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('이미지를 저장했어요: ' + fn);
+    }, 'image/png');
   }
 
   function renderFull(ev) {
@@ -555,15 +670,108 @@
         return `<li class="${cls}">${mark} ${esc(x.r.label)} <b>${x.got}/${x.r.n}</b>${tail}${detail}</li>`;
       }).join('')}</ul>${rep.p.note ? `<p class="muted small">${esc(rep.p.note)}</p>` : ''}<p class="muted small">출처: ${esc(rep.p.src)}. 대학 발표가 바뀔 수 있으니 대학 입학처 공지로 꼭 확인하세요.</p>`;
     } else h += `<p class="muted small">대학이 발표한 전공 연계 권장 과목을 내 선택이 채우는지 확인해요. 파란 글씨는 이미 고른 과목, 회색 줄은 이 학교에 없는 과목이에요.</p>`;
+    const left = data.groups.reduce((a, g) => a + Math.max(0, g.pick - picks[g.id].size), 0);
+    h += `<div class="fillbox">${left ? `<button type="button" id="btnFill" class="btn">${rep ? '추천 조합으로 채우기' : '빈 칸 자동으로 채우기'}</button> <span class="muted small">남은 ${left}과목을 ${rep ? '이 계열 권장 과목 위주로, ' : ''}졸업 요건에 맞게 골라 드려요. 이미 고른 과목은 그대로 둬요.</span>` : ''}${undoPicks ? ` <button type="button" id="btnUndoFill" class="btn ghost">채우기 전으로 되돌리기</button>` : ''}</div>`;
     box.innerHTML = h;
     $('#majorSel').onchange = (e) => { majorId = e.target.value; LS.set('sim:major', majorId); renderSide(evaluate()); };
+    const bf = $('#btnFill'); if (bf) bf.onclick = autoFill;
+    const bu = $('#btnUndoFill'); if (bu) bu.onclick = () => { if (!undoPicks) return; applyState(undoPicks.p, undoPicks.a); undoPicks = null; save(); renderAll(); toast('채우기 전 선택으로 되돌렸어요'); };
+  }
+
+  // ---------- 추천 조합 자동 채우기 ----------
+  const snapState = () => { const o = {}; Object.keys(picks).forEach((g) => (o[g] = [...picks[g]])); return { p: o, a: [...alt] }; };
+  function applyState(p, a) {
+    picks = {}; data.groups.forEach((g) => (picks[g.id] = new Set(((p || {})[g.id] || []).filter((i) => i < g.options.length))));
+    alt = new Set((a || []).filter((i) => data.fixed[i] && data.fixed[i].altSemesters));
+  }
+  function autoFill() {
+    if (data.groups.some((g) => picks[g.id].size > g.pick)) { toast('정해진 개수보다 많이 고른 학기가 있어요. 먼저 줄여 주세요.'); return; }
+    if (analyze(picks)) { toast('지금 고른 과목으로는 졸업 요건을 맞출 수 없어요. ⚠ 안내를 보고 고른 과목을 먼저 바꿔 주세요.'); return; }
+    const before = snapState();
+    const pk = {}; Object.keys(picks).forEach((x) => (pk[x] = new Set(picks[x])));
+    const preset = majors.presets.find((x) => x.id === majorId);
+    const chosen = () => data.fixed.map((f, i) => ({ ...f, sem: fixedSem(f, i) })).concat(...data.groups.map((g) => [...pk[g.id]].map((i) => ({ ...g.options[i], sem: g.semester }))));
+    let added = 0, stuck = null;
+    for (const g of data.groups) {
+      while (pk[g.id].size < g.pick) {
+        const list = chosen(); const used = new Set(list.map((x) => key(x.name)));
+        const need = preset ? preset.reqs.filter((r) => (r.group ? list.filter((x) => x.group === r.group).length : r.of.filter((n) => used.has(key(n))).length) < r.n) : [];
+        const perGroup = {}; list.forEach((x) => { if (!x.fixed) perGroup[x.group] = (perGroup[x.group] || 0) + 1; });
+        const taken = {}; list.forEach((x) => { const i = SEMS.indexOf(x.sem); const k = key(x.name); if (!(k in taken) || i < taken[k]) taken[k] = i; });
+        const score = (o) => {
+          let sc = 0;
+          need.forEach((r) => { if (r.group ? o.group === r.group : r.of.some((n) => key(n) === key(o.name))) sc += 10; });
+          if (isRemote(o)) sc -= 6;
+          if (badgesOf(o).some((b) => b[1] === 'b-sp')) sc -= 2;
+          const pre = hints[o.name]; if (pre && !pre.some((q) => key(q) in taken && taken[key(q)] < SEMS.indexOf(g.semester))) sc -= 3;
+          sc -= (perGroup[o.group] || 0) * 0.5;
+          return sc;
+        };
+        const cand = g.options.map((o, i) => ({ o, i, sc: 0 })).filter(({ o, i }) => !pk[g.id].has(i) && !used.has(key(o.name)) && !(hideRemote && isRemote(o)));
+        cand.forEach((c) => (c.sc = score(c.o)));
+        cand.sort((a, b) => b.sc - a.sc || a.i - b.i);
+        let ok = false;
+        for (const c of cand) { pk[g.id].add(c.i); if (!analyze(pk)) { ok = true; added++; break; } pk[g.id].delete(c.i); }
+        if (!ok) { stuck = g; break; }
+      }
+      if (stuck) break;
+    }
+    picks = pk; undoPicks = added ? before : null; save(); renderAll();
+    if (stuck) toast(`${SEM_LABEL(stuck.semester)} 묶음에서 졸업 요건에 맞는 과목을 찾지 못했어요. 채운 ${added}과목을 확인해 주세요.`);
+    else toast(added ? `${added}과목을 채웠어요. 마음에 안 드는 과목은 빼고 다른 과목으로 바꿔 보세요.` : '채울 빈 칸이 없어요.');
+  }
+
+  // ---------- A안·B안 저장과 비교 ----------
+  const SLOTS = ['A', 'B', 'C'];
+  const slotKey = () => 'sim:slots:' + data.id;
+  const getSlots = () => LS.get(slotKey(), {}) || {};
+  function renderSlots() {
+    const box = $('#slotsBox'); if (!box || !data) return;
+    const sl = getSlots();
+    const need = data.groups.reduce((a, g) => a + g.pick, 0);
+    const cnt = (x) => Object.values(x.p || {}).reduce((a, v) => a + v.length, 0);
+    const tm = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+    box.innerHTML = `<div class="small"><b>여러 안 저장해 비교하기</b></div>${SLOTS.map((n) => `<div class="slot"><b>${n}안</b><span class="muted small">${sl[n] ? `${tm(sl[n].t)} · ${cnt(sl[n])}/${need}과목` : '비어 있음'}</span><span class="sbtn"><button type="button" class="lnk" data-ss="${n}">${sl[n] ? '덮어쓰기' : '지금 선택 저장'}</button>${sl[n] ? ` <button type="button" class="lnk" data-sl="${n}">불러오기</button> <button type="button" class="lnk del" data-sd="${n}" aria-label="${n}안 지우기">✕</button>` : ''}</span></div>`).join('')}
+      <button type="button" class="btn ghost" id="slotCmp" ${Object.keys(sl).filter((n) => SLOTS.includes(n)).length ? '' : 'disabled'}>저장한 안 나란히 비교</button>`;
+    box.querySelectorAll('[data-ss]').forEach((b) => (b.onclick = () => { const s2 = getSlots(); s2[b.dataset.ss] = { ...snapState(), t: Date.now() }; LS.set(slotKey(), s2); renderSlots(); toast(`${b.dataset.ss}안에 지금 선택을 저장했어요`); }));
+    box.querySelectorAll('[data-sl]').forEach((b) => (b.onclick = () => { const x = getSlots()[b.dataset.sl]; if (!x) return; applyState(x.p, x.a); undoPicks = null; save(); renderAll(); toast(`${b.dataset.sl}안을 불러왔어요`); }));
+    box.querySelectorAll('[data-sd]').forEach((b) => (b.onclick = () => { const s2 = getSlots(); delete s2[b.dataset.sd]; LS.set(slotKey(), s2); renderSlots(); }));
+    $('#slotCmp').onclick = openSlotCompare;
+  }
+  function withState(st, fn) { const sp = picks, sa = alt; applyState(st.p, st.a); try { return fn(); } finally { picks = sp; alt = sa; } }
+  function openSlotCompare() {
+    const sl = getSlots();
+    const cols = [{ n: '지금 화면', st: snapState() }].concat(SLOTS.filter((n) => sl[n]).map((n) => ({ n: n + '안', st: sl[n] })));
+    const res = cols.map((c) => withState(c.st, () => { const ev = evaluate(); return { ev, es: evalStats(ev.list), mj: majorReport(ev.list), names: new Map(ev.list.filter((x) => !x.fixed).map((x) => [key(x.name), x])) }; }));
+    const cell = (v, diff) => `<td class="${diff ? 'df' : ''}">${v}</td>`;
+    const row = (label, vals) => { const diff = new Set(vals.map(String)).size > 1; return `<tr><th class="l">${label}</th>${vals.map((v) => cell(v, diff)).join('')}</tr>`; };
+    let h = `<h3>저장한 안 비교 <span class="muted small">${esc(data.school)}</span></h3><p class="muted small">노란 칸은 안마다 다른 값이에요. 아래 표는 학교지정 과목을 뺀 선택과목만 비교해요.</p><div class="scroll"><table class="grid slotcmp"><thead><tr><th></th>${cols.map((c) => `<th>${esc(c.n)}</th>`).join('')}</tr></thead><tbody>`;
+    h += row('상태', res.map((r) => (r.ev.errors ? `<span class="bad">문제 ${r.ev.errors}건</span>` : r.ev.allPicked ? '<span class="ok">요건 충족</span>' : '선택 중')));
+    h += row('총 이수 학점', res.map((r) => r.ev.total));
+    h += row('국·수·영 학점', res.map((r) => BASIC.reduce((a, g) => a + (r.ev.byG[g] || 0), 0)));
+    GROUP_ORDER.filter((g) => res.some((r) => r.ev.byG[g])).forEach((g) => (h += row(esc(g), res.map((r) => r.ev.byG[g] || 0))));
+    h += row('5등급 과목 수', res.map((r) => r.es.rank));
+    h += row('절대평가 과목 수', res.map((r) => r.es.abs));
+    if (res[0].mj) res[0].mj.rows.forEach((x, k) => (h += row('진로: ' + esc(x.r.label), res.map((r) => { const y = r.mj.rows[k]; return `${y.got}/${y.r.n}${y.st === 'ok' ? ' ✓' : ''}`; }))));
+    SEMS.forEach((sem) => {
+      const sets = res.map((r) => [...r.names.values()].filter((x) => x.sem === sem).map((x) => key(x.name)));
+      const all = new Set(sets.flat()); const common = [...all].filter((k) => sets.every((st) => st.includes(k)));
+      const diffs = res.map((r, i) => sets[i].filter((k) => !common.includes(k)).map((k) => r.names.get(k).name));
+      if (!diffs.some((d) => d.length)) return;
+      h += `<tr><th class="l">${SEM_LABEL(sem)}<div class="muted small">다른 과목</div></th>${diffs.map((d) => `<td class="df l">${d.map(esc).join('<br>') || '<span class="muted">–</span>'}</td>`).join('')}</tr>`;
+    });
+    h += `</tbody></table></div>${res[0].mj ? '' : '<p class="muted small">진로 권장 과목 점검에서 계열을 고르면 권장 과목 충족도도 함께 비교해요.</p>'}`;
+    const d = $('#slotDlg'); d.querySelector('.sb').innerHTML = h;
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   }
 
   // ---------- 학교 비교 ----------
   const cmpCache = {};
   function bindCompare() {
     const run = () => renderCompare();
-    ['#cmpGroup', '#cmpQuery', '#cmpFixed'].forEach((s) => { const el = $(s); if (el) el.addEventListener('input', run); });
+    const ms = $('#cmpMajor');
+    if (ms) { ms.innerHTML = '<option value="">고르지 않음</option>' + majors.presets.map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join(''); ms.value = majors.presets.some((p) => p.id === majorId) ? majorId : ''; }
+    ['#cmpGroup', '#cmpQuery', '#cmpFixed', '#cmpMajor'].forEach((s) => { const el = $(s); if (el) el.addEventListener('input', run); });
     document.querySelector('.tabs button[data-tab="compare"]').addEventListener('click', run);
     ['#yearSelect', '#sidoSelect', '#guSelect'].forEach((id) => $(id).addEventListener('change', () => { if ($('#tab-compare').classList.contains('on')) run(); }));
   }
@@ -571,12 +779,25 @@
     const box = $('#cmpTable'); if (!box) return;
     const year = +$('#yearSelect').value;
     const sido = $('#sidoSelect').value, gu = $('#guSelect').value;
-    const list = schools.filter((x) => x.year === year && (x.region || '').startsWith(sido) && (!gu || (x.region || '').split(/\s+/).slice(1).join(' ') === gu)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-    $('#cmpTitle').textContent = `${year}학년도 입학생 · ${sido} ${gu || ''} · ${list.length}개 학교`.replace(/\s+/g, ' ');
+    let list = schools.filter((x) => x.year === year && (x.region || '').startsWith(sido) && (!gu || (x.region || '').split(/\s+/).slice(1).join(' ') === gu) && (!noGirls || !isGirls(x))).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    $('#cmpTitle').textContent = `${year}학년도 입학생 · ${sido} ${gu || ''} · ${list.length}개 학교${noGirls ? ' (여고 제외)' : ''}`.replace(/\s+/g, ' ');
     if (list.length < 2) { box.innerHTML = '<p class="muted">같은 입학년도에 등록된 학교가 2곳 이상일 때 비교할 수 있어요.</p>'; return; }
     box.innerHTML = '<p class="muted">불러오는 중…</p>';
-    const ds = await Promise.all(list.map(async (x) => cmpCache[x.id] || (cmpCache[x.id] = await (await fetch('data/' + x.id + '.json')).json())));
-    const gsel = $('#cmpGroup').value, q = key($('#cmpQuery').value.trim()), withFixed = $('#cmpFixed').checked;
+    let ds = await Promise.all(list.map(async (x) => cmpCache[x.id] || (cmpCache[x.id] = await (await fetch('data/' + x.id + '.json')).json())));
+    const preset = majors.presets.find((p) => p.id === $('#cmpMajor').value);
+    $('#cmpGroup').disabled = !!preset;
+    const gsel = preset ? '' : $('#cmpGroup').value, q = key($('#cmpQuery').value.trim()), withFixed = $('#cmpFixed').checked;
+    // 진로 계열을 고르면: 학교마다 권장 과목을 몇 개 여는지 세고, 많이 여는 학교부터 보여 준다
+    let mjRows = null;
+    if (preset) {
+      const offered = ds.map((d) => { const m = new Map(); d.fixed.concat(...d.groups.map((g) => g.options)).forEach((o) => m.set(key(o.name), o)); return m; });
+      mjRows = preset.reqs.map((r) => ({ r, per: offered.map((m) => (r.group ? [...m.values()].filter((o) => o.group === r.group && o.type !== '공통').length : r.of.filter((n) => m.has(key(n))).length)) }));
+      const score = offered.map((_, si) => mjRows.reduce((a, x) => a + Math.min(x.per[si], x.r.group ? x.r.n : x.r.of.length) / (x.r.group ? x.r.n : x.r.of.length), 0));
+      const ord = list.map((_, i) => i).sort((a, b) => score[b] - score[a] || list[a].name.localeCompare(list[b].name, 'ko'));
+      list = ord.map((i) => list[i]); ds = ord.map((i) => ds[i]); mjRows.forEach((x) => (x.per = ord.map((i) => x.per[i])));
+    }
+    const mjNames = preset ? new Set(preset.reqs.flatMap((r) => (r.of || []).map(key))) : null;
+    const mjGroups = preset ? preset.reqs.filter((r) => r.group).map((r) => r.group) : [];
     const subj = {}; // key → {name, group, type, cells: [..]}
     const TYPE_ORDER = ['공통', '일반', '진로', '융합'];
     ds.forEach((d, si) => {
@@ -588,15 +809,19 @@
       d.fixed.forEach((s) => put(s, (s.semesters[0] || '') + (s.altSemesters && s.altSemesters.length ? '/' + s.altSemesters[0] : ''), 'f'));
       d.groups.forEach((g) => g.options.forEach((o) => put(o, g.semester, 's')));
     });
-    let rows = Object.values(subj).filter((e) => (!gsel || e.group === gsel) && (!q || key(e.name).includes(q)) && (withFixed || e.cells.some((c) => c.some((x) => x.kind === 's'))) && e.type !== '공통');
+    let rows = Object.values(subj).filter((e) => (!gsel || e.group === gsel) && (!q || key(e.name).includes(q)) && (withFixed || e.cells.some((c) => c.some((x) => x.kind === 's'))) && e.type !== '공통' && (!preset || mjNames.has(key(e.name)) || mjGroups.includes(e.group)));
     rows.sort((a, b) => (GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)) || (TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type)) || a.name.localeCompare(b.name, 'ko'));
     let h = `<table class="grid cmp"><thead><tr><th class="l">과목</th>${list.map((x) => `<th><button type="button" class="lnk" data-go="${esc(x.id)}">${esc(x.name.replace(/고등학교$/, '고').replace(/여자고$/, '여고'))}</button></th>`).join('')}<th>개설</th></tr></thead><tbody>`;
+    if (mjRows) mjRows.forEach((x) => {
+      const tot = x.r.group ? null : x.r.of.length;
+      h += `<tr class="mjrow"><td class="l"><b>${esc(x.r.label)}</b><div class="muted small">${x.r.group ? '개설 과목 수' : '권장 ' + tot + '과목 중 개설'}</div></td>${x.per.map((v) => `<td class="${v >= x.r.n ? 'ok' : 'no'}"><b>${v}</b>${tot ? '/' + tot : '과목'}</td>`).join('')}<td></td></tr>`;
+    });
     rows.forEach((e) => {
       const n = e.cells.filter((c) => c.length).length;
       h += `<tr><td class="l"><span class="tag t-${esc(e.type)}">${esc(e.type)}</span> ${esc(e.name)} ${infoLink(e.name)}<div class="muted small">${esc(e.group)}</div></td>${e.cells.map((c) => `<td>${c.map((x) => `<span class="cc ${x.kind}">${x.kind === 'f' ? '지정 ' : ''}${esc(x.txt)}</span>`).join('<br>') || '<span class="muted">–</span>'}</td>`).join('')}<td><b>${n}</b></td></tr>`;
     });
     h += `</tbody></table>`;
-    box.innerHTML = rows.length ? h : '<p class="muted">조건에 맞는 과목이 없어요.</p>';
+    box.innerHTML = (preset ? `<p class="small mjnote"><b>${esc(preset.label)}</b> 권장 과목을 많이 여는 학교부터 왼쪽에 놓았어요. 초록 칸은 권장 기준만큼 과목을 여는 학교예요. <span class="muted">출처: ${esc(preset.src)}. 공동교육과정·온라인학교로 들을 수 있는 과목은 빠져 있어요.</span></p>` : '') + (rows.length ? h : '<p class="muted">조건에 맞는 과목이 없어요.</p>');
     box.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', async () => { window.__pickSchool(b.dataset.go); await loadSchool(b.dataset.go); showTab('select'); }));
   }
 
@@ -616,8 +841,12 @@
   document.addEventListener('click', (e) => {
     const b = e.target.closest('.info');
     if (b) { e.preventDefault(); e.stopPropagation(); openInfo(b.dataset.info); return; }
+    const rk = e.target.closest('.rk');
+    if (rk) { e.preventDefault(); e.stopPropagation(); toast('⚠ 이 과목을 고르면 졸업 요건을 맞출 수 없어요: ' + rk.dataset.risk); return; }
     const d = $('#infoDlg');
-    if (e.target === d || e.target.closest('.iclose')) d.close();
+    if (e.target === d || (e.target.closest('.iclose') && e.target.closest('#infoDlg'))) d.close();
+    const sd = $('#slotDlg');
+    if (e.target === sd || (e.target.closest('.iclose') && e.target.closest('#slotDlg'))) sd.close();
   }, true);
 
   // ---------- 오류 제보 ----------
@@ -625,14 +854,15 @@
   function reportBody() {
     return `[종류] ${$('#rpType').value}\n[학교] ${data ? data.school : ''} (${data && data.year ? data.year + '학년도 입학생' : ''})\n[내용]\n${$('#rpText').value}\n\n[페이지] ${location.href}\n[기기] ${navigator.userAgent}`;
   }
-  function openReport() {
+  function openReport(pre) {
     const mail = config.contactEmail;
+    if (pre && pre.type) { $('#rpType').value = pre.type; $('#rpText').value = pre.text || ''; }
     $('#rpAddr').innerHTML = mail ? `받는 곳: <b>${esc(mail)}</b> (메일 앱이 열리지 않으면 주소로 직접 보내 주세요)` : '제보 받을 메일 주소를 준비 중입니다. 내용을 복사해 두세요.';
     $('#rpSend').hidden = !mail;
     $('#reportDlg').showModal();
   }
   function bindReport() {
-    $('#btnReport').onclick = openReport;
+    $('#btnReport').onclick = () => openReport();
     $('#footReport').onclick = (e) => { e.preventDefault(); openReport(); };
     $('#rpSend').onclick = (e) => {
       e.currentTarget.href = 'mailto:' + config.contactEmail + '?subject=' + encodeURIComponent('[선택과목 시뮬레이터 오류 제보] ' + (data ? data.school : '')) + '&body=' + encodeURIComponent(reportBody());
@@ -640,6 +870,7 @@
     $('#rpCopy').onclick = async () => { try { await navigator.clipboard.writeText(reportBody()); $('#rpCopy').textContent = '복사했어요'; } catch (e) { $('#rpCopy').textContent = '복사 실패'; } setTimeout(() => ($('#rpCopy').textContent = '내용 복사'), 2000); };
     $('#reportDlg').addEventListener('click', (e) => { if (e.target.id === 'reportDlg' || e.target.closest('.iclose')) $('#reportDlg').close(); });
     $('#topReport').onclick = (e) => { e.preventDefault(); openReport(); };
+    $('#reqMail').onclick = () => { const d = loadLocalSchool(); if (d) openReport({ type: '학교 추가 요청', text: uploadSummary(d) + '\n\n※ 메일을 보낼 때 올린 배당표 엑셀 파일을 꼭 첨부해 주세요.' }); };
     if (config.contactEmail) $('#topMail').innerHTML = `<a href="mailto:${esc(config.contactEmail)}">✉ ${esc(config.contactEmail)}</a>`;
     if (config.contactEmail) $('#footMail').innerHTML = ` 연락처: <a href="mailto:${esc(config.contactEmail)}">${esc(config.contactEmail)}</a>`;
   }
@@ -654,6 +885,16 @@
 
   // ---------- 업로드 ----------
   function loadLocalSchool() { try { return JSON.parse(localStorage.getItem('sim:localdata') || 'null'); } catch (e) { return null; } }
+  function uploadSummary(d) {
+    return `학교: ${d.school}\n입학년도: ${d.year ? d.year + '학년도 입학생' : '(적어 주세요)'}\n지역(시도·구): (적어 주세요)\n변환 결과: 학교지정 ${d.fixed.length}과목(${d.summary.fixedCredits}학점), 선택 묶음 ${d.groups.map((g) => `${SEM_LABEL(g.semester)} 택${g.pick}/${g.options.length}`).join(', ')}, 총 ${d.summary.totalCredits}학점${d.warnings && d.warnings.length ? '\n변환 경고: ' + d.warnings.join(' / ') : ''}`;
+  }
+  function showUploadReq(d) {
+    const box = $('#uploadReq'); box.hidden = false;
+    const repo = config.repo; const gh = $('#reqGh');
+    gh.hidden = !repo;
+    if (repo) gh.href = `https://github.com/${repo}/issues/new?template=school-request.yml&title=${encodeURIComponent('[학교 추가] ' + d.school)}&school=${encodeURIComponent(d.school)}&year=${encodeURIComponent(d.year || '')}&summary=${encodeURIComponent(uploadSummary(d))}`;
+    $('#reqMail').hidden = !config.contactEmail;
+  }
   function onUpload(e) {
     const f = e.target.files[0]; if (!f) return;
     const log = $('#uploadLog'); log.hidden = false; log.textContent = '읽는 중…';
@@ -665,9 +906,11 @@
         d.id = 'local';
         localStorage.setItem('sim:localdata', JSON.stringify(d));
         log.textContent = `✓ ${d.school}\n시트: ${d.sourceSheet}\n학교지정 ${d.fixed.length}과목 (${d.summary.fixedCredits}학점)\n선택 묶음: ${d.groups.map((g) => `${SEM_LABEL(g.semester)} 택${g.pick}/${g.options.length}`).join(', ')}\n총 ${d.summary.totalCredits}학점` + (d.warnings.length ? '\n\n주의:\n- ' + d.warnings.join('\n- ') : '');
+        showUploadReq(d);
         window.__pickSchool('local');
         try { localStorage.removeItem('sim:picks:local'); } catch (er) {}
         await loadSchool('local');
+        toast(`✓ ${d.school} 배당표로 바꿨어요. 정식 등록을 원하면 전체 편성표 탭 아래에서 요청해 주세요.`);
         showTab('select');
       } catch (err) { log.textContent = '✕ 변환하지 못했습니다: ' + err.message + '\n서울시교육청 표준 학점 배당표 양식인지 확인해 주세요.'; }
     };

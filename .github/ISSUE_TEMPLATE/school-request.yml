@@ -1,0 +1,37 @@
+name: 학교 추가 요청
+description: 우리 학교 학점 배당표를 시뮬레이터 정식 목록에 넣어 달라고 요청해요.
+title: "[학교 추가] "
+labels: ["학교 추가"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        사이트에서 배당표 엑셀을 올려 미리보기가 잘 됐다면, 아래 내용을 확인하고 엑셀 파일을 첨부해 주세요. 개인정보(학생 이름·연락처 등)는 적지 마세요.
+  - type: input
+    id: school
+    attributes:
+      label: 학교 이름
+    validations:
+      required: true
+  - type: input
+    id: year
+    attributes:
+      label: 입학년도
+      placeholder: "예) 2026"
+  - type: input
+    id: region
+    attributes:
+      label: 지역(시도·구)
+      placeholder: "예) 서울 노원구"
+  - type: textarea
+    id: summary
+    attributes:
+      label: 변환 결과 요약
+      description: 사이트가 자동으로 채운 내용이에요.
+  - type: textarea
+    id: file
+    attributes:
+      label: 배당표 파일
+      description: 학점 배당표 엑셀(.xlsx) 파일을 여기에 끌어다 놓아 첨부해 주세요.
+    validations:
+      required: true
