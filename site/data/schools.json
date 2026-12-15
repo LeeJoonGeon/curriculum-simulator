@@ -1182,5 +1182,77 @@
   "region": "서울 동대문구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "sookmyung-2026",
+  "name": "숙명여자고등학교",
+  "year": 2026,
+  "region": "서울 강남구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "myeonmok-2026",
+  "name": "면목고등학교",
+  "year": 2026,
+  "region": "서울 중랑구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "songgok-2026",
+  "name": "송곡고등학교",
+  "year": 2026,
+  "region": "서울 중랑구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "songgokg-2026",
+  "name": "송곡여자고등학교",
+  "year": 2026,
+  "region": "서울 중랑구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "sinhyeon-2026",
+  "name": "신현고등학교",
+  "year": 2026,
+  "region": "서울 중랑구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "wonmuk-2026",
+  "name": "원묵고등학교",
+  "year": 2026,
+  "region": "서울 중랑구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "junghwa-2026",
+  "name": "중화고등학교",
+  "year": 2026,
+  "region": "서울 중랑구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "taereung-2026",
+  "name": "태릉고등학교",
+  "year": 2026,
+  "region": "서울 중랑구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "hyewong-2026",
+  "name": "혜원여자고등학교",
+  "year": 2026,
+  "region": "서울 중랑구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
  }
 ]
