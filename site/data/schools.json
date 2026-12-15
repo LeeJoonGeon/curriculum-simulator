@@ -822,5 +822,93 @@
   "region": "서울 은평구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "gwangsin-2026",
+  "name": "광신고등학교",
+  "year": 2026,
+  "region": "서울 관악구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "guam-2026",
+  "name": "구암고등학교",
+  "year": 2026,
+  "region": "서울 관악구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "namgang-2026",
+  "name": "남강고등학교",
+  "year": 2026,
+  "region": "서울 관악구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "danggok-2026",
+  "name": "당곡고등학교",
+  "year": 2026,
+  "region": "서울 관악구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "mirimg-2026",
+  "name": "미림여자고등학교",
+  "year": 2026,
+  "region": "서울 관악구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "samsung-2026",
+  "name": "삼성고등학교",
+  "year": 2026,
+  "region": "서울 관악구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "munyoungg-2026",
+  "name": "서울문영여자고등학교",
+  "year": 2026,
+  "region": "서울 관악구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "seoulart-2026",
+  "name": "서울미술고등학교",
+  "year": 2026,
+  "region": "서울 관악구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "seongbo-2026",
+  "name": "성보고등학교",
+  "year": 2026,
+  "region": "서울 관악구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "sillim-2026",
+  "name": "신림고등학교",
+  "year": 2026,
+  "region": "서울 관악구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "youngrak-2026",
+  "name": "영락고등학교",
+  "year": 2026,
+  "region": "서울 관악구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
  }
 ]
