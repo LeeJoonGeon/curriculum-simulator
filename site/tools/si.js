@@ -29,7 +29,7 @@
   // ---- pdf ----
   SI.pdf = async (idx) => {
     if (!window.pdfjsLib) { await ld('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }
-    SI.doc = await pdfjsLib.getDocument({ data: await SI.fetch(idx) }).promise; SI.pages = [];
+    const B = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/'; SI.doc = await pdfjsLib.getDocument({ data: await SI.fetch(idx), cMapUrl: B + 'cmaps/', cMapPacked: true, standardFontDataUrl: B + 'standard_fonts/' }).promise; SI.pages = [];
     for (let i = 1; i <= SI.doc.numPages; i++) { const p = await SI.doc.getPage(i); SI.pages.push((await p.getTextContent()).items); }
     return SI.doc.numPages + ' pages\n' + SI.pages.map((t, i) => (i + 1) + ': ' + t.map((x) => x.str).join('').replace(/\s+/g, '').slice(0, 70)).join('\n');
   };
@@ -71,6 +71,8 @@
   SI._cfb = cfb; SI._inflate = inflate; SI._recs = recs; SI._txt = txt;
   // 문서 순서대로 그림 번호(BinItemID): 그림 개체(태그 85) offset 71
   SI.hwpOrder = async (idx) => { const C = cfb(await SI.fetch(idx)); const comp = C.get('FileHeader')[36] & 1; const out = []; for (const e of C.ents.filter((x) => /^Section\d+$/.test(x.name))) { let sec = C.get(e.name); if (comp) sec = await inflate(sec); recs(sec).forEach((r) => { if (r.tag === 67 && r.lvl < 3) { const t = txt(r.d).trim(); if (t) out.push(t.slice(0, 30)); } if (r.tag === 85 && r.d.length > 73) out.push('[BIN' + (r.d[71] | (r.d[72] << 8)) + ']'); }); } return out.join('\n'); };
+  // 짧게 보기: SI.cmp 결과를 '라벨|유형|과목|운영|학기6|오른쪽'으로
+  SI.d = (pi, cfg) => SI.cmp(pi, cfg).map((l) => { const f = l.split('|'); if (f.length < 7) return l; return [f[1].replace(/\s/g, ''), f[2], f[3], f[5], f[6] === '-' ? '-' : f[6].split(',').join(' '), f[7]].join('|'); }).filter((l) => !/^\|\|\|\|-\|$/.test(l));
   // HWP 안에 그림으로 들어간 표: BinData 그림을 꺼내 화면에 띄움
   const isImg = (d) => (d[0] === 0x89 && d[1] === 0x50) || (d[0] === 0xFF && d[1] === 0xD8) || (d[0] === 0x42 && d[1] === 0x4D) || (d[0] === 0x47 && d[1] === 0x49);
   SI.hwpImgs = async (idx) => {
