@@ -342,5 +342,93 @@
   "region": "서울 송파구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "gwangyeong-2026",
+  "name": "광영고등학교",
+  "year": 2026,
+  "region": "서울 양천구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "gwangyeongg-2026",
+  "name": "광영여자고등학교",
+  "year": 2026,
+  "region": "서울 양천구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "geumok-2026",
+  "name": "금옥여자고등학교",
+  "year": 2026,
+  "region": "서울 양천구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "mokdong-2026",
+  "name": "목동고등학교",
+  "year": 2026,
+  "region": "서울 양천구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "baekam-2026",
+  "name": "백암고등학교",
+  "year": 2026,
+  "region": "서울 양천구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "sinmok-2026",
+  "name": "신목고등학교",
+  "year": 2026,
+  "region": "서울 양천구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "sinseo-2026",
+  "name": "신서고등학교",
+  "year": 2026,
+  "region": "서울 양천구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "yangjeong-2026",
+  "name": "양정고등학교",
+  "year": 2026,
+  "region": "서울 양천구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "yangcheon-2026",
+  "name": "양천고등학교",
+  "year": 2026,
+  "region": "서울 양천구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "jinmyeong-2026",
+  "name": "진명여자고등학교",
+  "year": 2026,
+  "region": "서울 양천구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "hangaram-2026",
+  "name": "한가람고등학교",
+  "year": 2026,
+  "region": "서울 양천구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
  }
 ]
