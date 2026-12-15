@@ -245,7 +245,7 @@
   {
    "name": "스포츠 생활1",
    "group": "체육",
-   "type": "진로",
+   "type": "융합",
    "credits": 2,
    "semesters": [
     "2-1"
@@ -254,7 +254,7 @@
   {
    "name": "스포츠 생활2",
    "group": "체육",
-   "type": "진로",
+   "type": "융합",
    "credits": 2,
    "semesters": [
     "2-2"
