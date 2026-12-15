@@ -910,5 +910,53 @@
   "region": "서울 관악구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "gyeongmun-2026",
+  "name": "경문고등학교",
+  "year": 2026,
+  "region": "서울 동작구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "dongjak-2026",
+  "name": "동작고등학교",
+  "year": 2026,
+  "region": "서울 동작구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "seongnam-2026",
+  "name": "성남고등학교",
+  "year": 2026,
+  "region": "서울 동작구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "sudog-2026",
+  "name": "수도여자고등학교",
+  "year": 2026,
+  "region": "서울 동작구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "yeongdeungpo-2026",
+  "name": "영등포고등학교",
+  "year": 2026,
+  "region": "서울 동작구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "heukseok-2026",
+  "name": "흑석고등학교",
+  "year": 2026,
+  "region": "서울 동작구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
  }
 ]
