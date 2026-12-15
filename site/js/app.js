@@ -312,8 +312,13 @@
       const mx = sumRem((o) => (o.group === x.gn ? o.credits : 0), true);
       if (mx < x.d) return `${x.gn} 필수 ${data.requiredByGroup[x.gn].required}학점을 채울 수 없어요`;
     }
-    const caps = [Infinity, Infinity, lifeDef, ...defs.map((x) => x.d)];
-    const vec = (o) => [o.credits, BASIC.includes(o.group) ? o.credits : 0, LIFE.includes(o.group) ? o.credits : 0, ...defs.map((x) => (o.group === x.gn ? o.credits : 0))];
+    // 학교 규칙(X줄)의 과목 개수도 함께 센다: 최대 규칙은 남은 허용치+1까지, 최소 규칙은 모자란 개수까지
+    const rls = (data.rules || []).map((r) => { const now = ruleCount(r, pk); return { r, lim: r.type === 'maxCount' ? r.n - now : Math.max(0, r.n - now) }; }).filter((x) => x.r.type === 'maxCount' || x.lim > 0);
+    const bad0 = rls.find((x) => x.r.type === 'maxCount' && x.lim < 0); if (bad0) return bad0.r.msg;
+    const R0 = 3 + defs.length;
+    const caps = [Infinity, Infinity, lifeDef, ...defs.map((x) => x.d), ...rls.map((x) => (x.r.type === 'maxCount' ? x.lim + 1 : x.lim))];
+    const vec = (o, sem) => [o.credits, BASIC.includes(o.group) ? o.credits : 0, LIFE.includes(o.group) ? o.credits : 0, ...defs.map((x) => (o.group === x.gn ? o.credits : 0)), ...rls.map((x) => ((!x.r.sems || x.r.sems.includes(sem)) && x.r.groups.includes(o.group) ? 1 : 0))];
+    const overMax = (a) => rls.some((x, k) => x.r.type === 'maxCount' && a[R0 + k] > x.lim);
     const plus = (p, q) => p.map((v, k) => Math.min(v + q[k], caps[k]));
     const zero = caps.map(() => 0);
     // 남은 묶음별로 가능한 (학점, 국수영, 생활교양, 모자란 교과군…) 조합을 정확히 구한 뒤 합쳐 본다
@@ -324,15 +329,16 @@
       const st = [new Map([[zero.join('|'), zero]])];
       for (let c = 0; c < x.r; c++) st.push(new Map());
       x.av.forEach((o) => {
-        const v = vec(o);
-        for (let c = x.r - 1; c >= 0; c--) st[c].forEach((a) => { const n = plus(a, v); st[c + 1].set(n.join('|'), n); });
+        const v = vec(o, g.semester);
+        for (let c = x.r - 1; c >= 0; c--) st[c].forEach((a) => { const n = plus(a, v); if (!overMax(n)) st[c + 1].set(n.join('|'), n); });
       });
       let opts = [...st[x.r].values()];
       if (g.totalMax) opts = opts.filter((a) => have + a[0] >= g.totalCredits && have + a[0] <= g.totalMax);
       if (!opts.length) return `${SEM_LABEL(g.semester)} 묶음을 ${g.totalCredits}~${g.totalMax}학점으로 맞출 수 없어요`;
       const nx = new Map();
-      comb.forEach((a) => opts.forEach((b) => { const n = plus(a, b); nx.set(n.join('|'), n); }));
+      comb.forEach((a) => opts.forEach((b) => { const n = plus(a, b); if (!overMax(n)) nx.set(n.join('|'), n); }));
       comb = nx;
+      if (!comb.size) { const r = rls.find((x) => x.r.type === 'maxCount'); return r ? r.r.msg : `${SEM_LABEL(g.semester)} 묶음을 채울 수 없어요`; }
       if (comb.size > 20000) { partial = true; break; } // 안전장치: 너무 많으면 정확한 검사는 건너뜀
     }
     if (!partial) {
@@ -344,9 +350,17 @@
         if (!states.some((a) => a[2] >= lifeDef)) return `기술·가정/정보·제2외국어/한문·교양을 ${lifeNeed}학점까지 채울 수 없어요`;
         return `국·수·영 상한과 기술·가정/정보·제2외국어/한문·교양 ${lifeNeed}학점을 함께 맞출 수 없어요`;
       }
-      if (!okL.some((a) => defs.every((x, k) => a[3 + k] >= x.d))) {
+      const okD = okL.filter((a) => defs.every((x, k) => a[3 + k] >= x.d));
+      if (!okD.length) {
         const bad = defs.find((x, k) => !okL.some((a) => a[3 + k] >= x.d)) || defs[0];
         return `${bad.gn} 필수 ${data.requiredByGroup[bad.gn].required}학점을 다른 졸업 요건과 함께 채울 수 없어요`;
+      }
+      const minOk = (a) => rls.every((x, k) => x.r.type !== 'minCount' || a[R0 + k] >= x.lim);
+      if (!okD.some(minOk)) {
+        const bad = rls.find((x, k) => x.r.type === 'minCount' && !okD.some((a) => a[R0 + k] >= x.lim));
+        if (bad) return bad.r.msg;
+        const r1 = rls.find((x) => x.r.type === 'minCount');
+        return `${r1 ? r1.r.label : '학교 규칙'}을(를) 다른 졸업 요건과 함께 맞출 수 없어요`;
       }
     }
     for (const r of data.rules || []) {

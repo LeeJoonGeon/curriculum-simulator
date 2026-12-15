@@ -10,6 +10,8 @@
   'use strict';
 
   const norm = (v) => (v == null ? '' : String(v)).replace(/\s+/g, '');
+  // 헤더 앞 번호(예: '1)과목유형', '3)비고')는 떼고 비교
+  const hnorm = (v) => norm(v).replace(/^\d+\)/, '');
   const clean = (v) => (v == null ? '' : String(v)).replace(/\s+/g, ' ').trim();
 
   // 교과(군) 이름 정규화
@@ -57,7 +59,7 @@
       for (let r = range.s.r; r <= Math.min(range.e.r, 15); r++) {
         let hasGubun = false, hasSubject = false;
         for (let c = range.s.c; c <= Math.min(range.e.c, 20); c++) {
-          const v = norm(cellValue(ws, r, c, XLSX));
+          const v = hnorm(cellValue(ws, r, c, XLSX));
           if (v === '구분') hasGubun = true;
           if (v === '과목') hasSubject = true;
         }
@@ -81,7 +83,7 @@
     // 헤더 열 찾기
     const col = {};
     for (let c = range.s.c; c <= range.e.c; c++) {
-      const v = norm(cellValue(ws, H, c, XLSX));
+      const v = hnorm(cellValue(ws, H, c, XLSX));
       if (v === '구분') col.gubun = c;
       else if (v.startsWith('교과')) col.group = c;
       else if (v.startsWith('과목유형')) col.type = c;

@@ -238,5 +238,69 @@
   "region": "서울 송파구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "baemyeong-2026",
+  "name": "배명고등학교",
+  "year": 2026,
+  "region": "서울 송파구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "boseong-2026",
+  "name": "보성고등학교",
+  "year": 2026,
+  "region": "서울 송파구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "boin-2026",
+  "name": "보인고등학교",
+  "year": 2026,
+  "region": "서울 송파구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "youngdongil-2026",
+  "name": "영동일고등학교",
+  "year": 2026,
+  "region": "서울 송파구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "youngpa-2026",
+  "name": "영파여자고등학교",
+  "year": 2026,
+  "region": "서울 송파구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "ogeum-2026",
+  "name": "오금고등학교",
+  "year": 2026,
+  "region": "서울 송파구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "jamsin-2026",
+  "name": "잠신고등학교",
+  "year": 2026,
+  "region": "서울 송파구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "jamsin-sci-2026",
+  "name": "잠신고등학교 (과학중점반)",
+  "year": 2026,
+  "region": "서울 송파구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
  }
 ]
