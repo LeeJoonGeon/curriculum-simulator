@@ -158,5 +158,37 @@
   "region": "서울 강남구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "joongdong-2026",
+  "name": "중동고등학교",
+  "year": 2026,
+  "region": "서울 강남구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "joongdae-2026",
+  "name": "중앙대학교사범대학부속고등학교",
+  "year": 2026,
+  "region": "서울 강남구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "jinseon-2026",
+  "name": "진선여자고등학교",
+  "year": 2026,
+  "region": "서울 강남구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "pungmun-2026",
+  "name": "풍문고등학교",
+  "year": 2026,
+  "region": "서울 강남구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
  }
 ]
