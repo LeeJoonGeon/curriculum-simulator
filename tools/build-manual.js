@@ -9,13 +9,13 @@ const guide = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'site', 'dat
 const renamed = new Set(), rawReq = {}, missingType = new Set();
 // 기준 표기: 이미 입력된 다른 학교 데이터에서 가장 많이 쓴 표기, 없으면 안내서 표기
 const freq = {}, tfreq = {};
-const typeOf = (n, t) => { const k = n.replace(/\s/g, ''); if (guide[k] && guide[k].type) return guide[k].type; // 2022 개정 과목 유형은 전국 공통 → 안내서 표기 우선
+const typeOf = (n, t) => { const k = n.replace(/[∙•・]/g, '·').replace(/\s/g, ''); if (guide[k] && guide[k].type) return guide[k].type; // 2022 개정 과목 유형은 전국 공통 → 안내서 표기 우선
   if (t) return t; if (tfreq[k]) return Object.entries(tfreq[k]).sort((a, b) => b[1] - a[1])[0][0]; missingType.add(n); return ''; };
 fs.readdirSync(path.join(__dirname, '..', 'site', 'data')).filter((f) => f.endsWith('.json') && !/^(guide|majors|config|schools)\.json$/.test(f) && f !== id + '.json').forEach((f) => {
   const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'site', 'data', f), 'utf8'));
   [...(d.fixed || []), ...(d.groups || []).flatMap((g) => g.options)].forEach((o) => { const k = o.name.replace(/\s/g, ''); (freq[k] = freq[k] || {})[o.name] = (freq[k][o.name] || 0) + 1; if (o.type) (tfreq[k] = tfreq[k] || {})[o.type] = (tfreq[k][o.type] || 0) + 1; });
 });
-const canon = (n) => { const k = n.replace(/\s/g, ''); let c = null; if (freq[k]) c = Object.entries(freq[k]).sort((a, b) => b[1] - a[1])[0][0]; else if (guide[k]) c = guide[k].name; if (c && c !== n) { renamed.add(n + '→' + c); return c; } return n; };
+const canon = (n) => { n = n.replace(/[∙•・]/g, '·'); const k = n.replace(/\s/g, ''); let c = null; if (freq[k]) c = Object.entries(freq[k]).sort((a, b) => b[1] - a[1])[0][0]; else if (guide[k]) c = guide[k].name; if (c && c !== n) { renamed.add(n + '→' + c); return c; } return n; };
 const grp = (g) => (g === '한국사' ? '사회' : g);
 const reqGroup = (g) => (g === '한국사' ? '사회' : g === '기술·가정/정보' || g === '생활·교양' ? '교양' : g);
 let cur = null, creative = 18, creativeBySem = null;

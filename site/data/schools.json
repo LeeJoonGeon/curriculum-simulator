@@ -1118,5 +1118,69 @@
   "region": "서울 성북구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "kyunghee-2026",
+  "name": "경희고등학교",
+  "year": 2026,
+  "region": "서울 동대문구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "kyungheeg-2026",
+  "name": "경희여자고등학교",
+  "year": 2026,
+  "region": "서울 동대문구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "daegwang-2026",
+  "name": "대광고등학교",
+  "year": 2026,
+  "region": "서울 동대문구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "dongdaebu-2026",
+  "name": "동국대학교사범대학부속고등학교",
+  "year": 2026,
+  "region": "서울 동대문구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "cheongryang-2026",
+  "name": "청량고등학교",
+  "year": 2026,
+  "region": "서울 동대문구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "haeseongg-2026",
+  "name": "해성여자고등학교",
+  "year": 2026,
+  "region": "서울 동대문구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "hwigyeongg-2026",
+  "name": "휘경여자고등학교",
+  "year": 2026,
+  "region": "서울 동대문구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "hwibong-2026",
+  "name": "휘봉고등학교",
+  "year": 2026,
+  "region": "서울 동대문구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
  }
 ]
