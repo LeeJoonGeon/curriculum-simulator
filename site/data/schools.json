@@ -134,5 +134,21 @@
   "region": "서울 강남구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "apgujeong-2026",
+  "name": "압구정고등학교",
+  "year": 2026,
+  "region": "서울 강남구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "youngdong-2026",
+  "name": "영동고등학교",
+  "year": 2026,
+  "region": "서울 강남구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
  }
 ]
