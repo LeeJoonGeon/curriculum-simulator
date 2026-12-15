@@ -24,3 +24,10 @@ cd site && python3 -m http.server 8000
 
 ## 배포
 GitHub 저장소 Settings → Pages → Source: GitHub Actions (`.github/workflows/pages.yml`이 `site/` 폴더를 배포)
+
+## 추가 기능 (2026-12)
+- 학교 비교 탭: 같은 입학년도 학교들의 과목별 개설 학기를 한 표로 비교
+- 가능성 검사: 고르면 졸업 요건(국수영 상한, 생활·교양 16, 교과군 필수, 학점 범위 묶음, 학교 규칙)을 맞출 수 없게 되는 과목에 ⚠ 표시
+- 학교별 규칙: 수기 전사 파일에 `X|maxCount 또는 minCount|라벨|교과군,..|학기,..|N|설명`
+- 교차 이수 반 선택(링크에 `&a=`로 저장), 온라인학교·공동교육과정 태그와 숨기기 필터
+- 진로 권장 과목 점검: site/data/majors.json (대학 발표 기준, 출처 표기)

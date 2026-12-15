@@ -26,6 +26,7 @@
     <button role="tab" data-tab="select" class="on">과목 선택해보기</button>
     <button role="tab" data-tab="plan">3년 이수표</button>
     <button role="tab" data-tab="table">전체 편성표</button>
+    <button role="tab" data-tab="compare">학교 비교</button>
     <button role="tab" data-tab="guide">처음이신가요?</button>
   </nav>
 </header>
@@ -51,6 +52,7 @@
           </div>
           <p id="shareMsg" class="muted small" hidden></p>
         </div>
+        <div class="card" id="majorBox"></div>
       </aside>
     </div>
   </section>
@@ -79,6 +81,18 @@
     </div>
   </section>
 
+  <!-- 학교 비교 -->
+  <section id="tab-compare" class="tab">
+    <h2>학교 비교 <span class="muted small" id="cmpTitle"></span></h2>
+    <p class="muted small">같은 입학년도 학교들이 어떤 과목을 언제 여는지 한눈에 봅니다. <span class="cc f">지정</span>은 모두 듣는 학교지정 과목, 학기만 적힌 칸은 그 학기 선택 묶음에서 고를 수 있는 과목이에요. 학교 이름을 누르면 그 학교로 이동해요.</p>
+    <div class="cmpbar">
+      <label>교과(군) <select id="cmpGroup"><option value="">전체</option><option selected>수학</option><option>국어</option><option>영어</option><option>사회</option><option>과학</option><option>체육</option><option>예술</option><option>기술·가정/정보</option><option>제2외국어/한문</option><option>교양</option></select></label>
+      <label>과목 찾기 <input id="cmpQuery" type="search" placeholder="예) 미적분, 물리"></label>
+      <label class="small"><input id="cmpFixed" type="checkbox" checked> 학교지정 과목도 보기</label>
+    </div>
+    <div id="cmpTable" class="scroll"></div>
+  </section>
+
   <!-- 안내 -->
   <section id="tab-guide" class="tab">
     <div class="guide">
@@ -102,6 +116,8 @@
         <li>기초 교과(국어·수학·영어) 이수 학점이 81학점을 넘지 않는지</li>
         <li>기술·가정/정보, 제2외국어/한문, 교양 교과를 합쳐 16학점 이상인지</li>
         <li>교과(군)별 필수 이수 학점과 총 192학점을 채웠는지</li>
+        <li>학교가 따로 정한 규칙(예: 학기별 국·수·영 선택 개수 제한)을 지켰는지</li>
+        <li>지금까지 고른 과목으로 남은 학기에 졸업 요건을 맞출 수 있는지 (막히는 과목에는 ⚠ 표시)</li>
       </ul>
       <h3>이렇게 써 보세요</h3>
       <ul>
