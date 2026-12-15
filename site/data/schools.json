@@ -1310,5 +1310,29 @@
   "region": "서울 광진구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "samgaksan-2026",
+  "name": "삼각산고등학교",
+  "year": 2026,
+  "region": "서울 강북구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "sinil-2026",
+  "name": "신일고등학교",
+  "year": 2026,
+  "region": "서울 강북구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "changmunw-2026",
+  "name": "창문여자고등학교",
+  "year": 2026,
+  "region": "서울 강북구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
  }
 ]
