@@ -1054,5 +1054,69 @@
   "region": "서울 서대문구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "gyeongdong-2026",
+  "name": "경동고등학교",
+  "year": 2026,
+  "region": "서울 성북구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "gyeseong-2026",
+  "name": "계성고등학교",
+  "year": 2026,
+  "region": "서울 성북구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "godae-2026",
+  "name": "고려대학교사범대학부속고등학교",
+  "year": 2026,
+  "region": "서울 성북구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "seokgwan-2026",
+  "name": "석관고등학교",
+  "year": 2026,
+  "region": "서울 성북구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "sungshing-2026",
+  "name": "성신여자고등학교",
+  "year": 2026,
+  "region": "서울 성북구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "yongmun-2026",
+  "name": "용문고등학교",
+  "year": 2026,
+  "region": "서울 성북구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "hansungg-2026",
+  "name": "한성여자고등학교",
+  "year": 2026,
+  "region": "서울 성북구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "hongdae-2026",
+  "name": "홍익대학교사범대학부속고등학교",
+  "year": 2026,
+  "region": "서울 성북구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
  }
 ]
