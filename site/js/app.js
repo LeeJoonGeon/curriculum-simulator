@@ -165,9 +165,17 @@
 
     // 기초 81
     const basic = BASIC.reduce((s, g) => s + (byG[g] || 0), 0);
-    checks.push(basic <= BASIC_MAX
-      ? { s: 'ok', t: `기초 교과(국·수·영) ${basic}학점 (최대 ${BASIC_MAX})` }
-      : { s: 'bad', t: `기초 교과(국·수·영) ${basic}학점: ${BASIC_MAX}학점을 넘었어요. 국·수·영 선택과목을 ${Math.ceil((basic - BASIC_MAX) / 3)}개 줄여 주세요` });
+    const subjAll = list.reduce((s, x) => s + x.credits, 0);
+    const basicMax = BASIC_MAX + Math.floor(Math.max(0, subjAll - 174) / 2); // 174 초과 이수 시 초과분의 50%까지 허용
+    checks.push(basic <= basicMax
+      ? { s: 'ok', t: `기초 교과(국·수·영) ${basic}학점 (최대 ${basicMax})` }
+      : { s: 'bad', t: `기초 교과(국·수·영) ${basic}학점: ${basicMax}학점을 넘었어요. 국·수·영 선택과목을 ${Math.ceil((basic - basicMax) / 3)}개 줄여 주세요` });
+
+    // 학점 범위가 있는 묶음 (예: 택5, 16~18학점)
+    data.groups.filter((g) => g.totalMax && picks[g.id].size === g.pick).forEach((g) => {
+      const sum = [...picks[g.id]].reduce((a, i) => a + g.options[i].credits, 0);
+      if (sum < g.totalCredits || sum > g.totalMax) checks.push({ s: 'bad', t: `${SEM_LABEL(g.semester)}: 고른 과목 합계 ${sum}학점, ${g.totalCredits}~${g.totalMax}학점이 되게 골라 주세요` });
+    });
 
     // 생활·교양 16
     const lifeNeed = (data.requiredByGroup['교양'] && data.requiredByGroup['교양'].required) || 16;
@@ -187,7 +195,7 @@
 
     const subjectCredits = list.reduce((s, x) => s + x.credits, 0);
     const total = subjectCredits + data.creativeCredits;
-    const target = data.summary.totalCredits;
+    const target = data.summary.totalLabel || data.summary.totalCredits;
 
     // 계열 순서 힌트 (참고)
     const soft = [];
@@ -223,10 +231,10 @@
     data.groups.forEach((g) => {
       const n = picks[g.id].size;
       const cls = n === g.pick ? 'done' : n > g.pick ? 'over' : '';
-      const each = g.options[0] ? g.options[0].credits : '';
+      const cr = [...new Set(g.options.map((o) => o.credits))].sort((a, b) => a - b); const each = cr.length > 1 ? cr[0] + '~' + cr[cr.length - 1] : cr[0] || '';
       html += `<div class="card" id="card-${g.id}"><div class="group-head"><h3>${SEM_LABEL(g.semester)} 선택${data.groups.filter((x) => x.semester === g.semester).length > 1 ? ` <span class="muted small">(${esc(g.options.map((o) => o.group).filter((v, i, s) => s.indexOf(v) === i).length === 1 ? g.options[0].group : '묶음 ' + (data.groups.filter((x) => x.semester === g.semester).indexOf(g) + 1))})</span>` : ''}</h3>
         <span class="count ${cls}">${n} / ${g.pick}과목</span></div>
-        <div class="muted small">${g.options.length}과목 중 ${g.pick}과목 선택 · 과목당 ${each}학점 · 합계 ${g.totalCredits}학점</div>`;
+        <div class="muted small">${g.options.length}과목 중 ${g.pick}과목 선택 · 과목당 ${each}학점 · 합계 ${g.totalCredits}${g.totalMax ? '~' + g.totalMax : ''}학점</div>`;
       const items = sortByGroup(g.options.map((o, i) => ({ o, i })));
       let cur = null;
       items.forEach(({ o, i }) => {
@@ -276,11 +284,11 @@
   function renderPlan(ev) {
     const perSem = {}; SEMS.forEach((k) => (perSem[k] = []));
     ev.list.forEach((s) => s.sem && perSem[s.sem] && perSem[s.sem].push(s));
-    const cre = data.creativeCredits / 6;
+    const creOf = (k) => data.creativeBySem ? data.creativeBySem[SEMS.indexOf(k)] : data.creativeCredits / 6;
     const sum = (k) => perSem[k].reduce((a, s) => a + s.credits, 0);
     let h = `<table class="grid"><thead><tr>${SEMS.map((k) => `<th>${SEM_LABEL(k)}</th>`).join('')}</tr></thead><tbody><tr>`;
     h += SEMS.map((k) => `<td style="vertical-align:top"><div class="plan-cell">${perSem[k].sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)).map((s) => `<span class="${s.fixed ? '' : 'mine'}">${esc(s.name)} <small>${s.credits}</small></span>`).join('')}</div></td>`).join('');
-    h += `</tr></tbody><tfoot><tr>${SEMS.map((k) => `<td>교과 ${sum(k)} + 창체 ${cre} = ${sum(k) + cre}</td>`).join('')}</tr></tfoot></table>`;
+    h += `</tr></tbody><tfoot><tr>${SEMS.map((k) => `<td>교과 ${sum(k)} + 창체 ${creOf(k)} = ${sum(k) + creOf(k)}</td>`).join('')}</tr></tfoot></table>`;
     $('#planTable').innerHTML = `<div style="padding:10px 12px"><b>${esc(data.school)}</b> · 총 ${ev.total}학점 <span class="muted small">(파란색 = 내가 고른 과목)</span></div>` + h;
     const maxG = Math.max(...Object.values(ev.byG), 1);
     $('#groupBars').innerHTML = `<div class="card"><h3>교과(군)별 이수 학점</h3><div class="bars">${GROUP_ORDER.filter((g) => ev.byG[g]).map((g) => {
@@ -300,7 +308,7 @@
         h += `<tr class="sel ${on ? 'picked' : ''}"><td>${i === 0 ? `${g.grade}학년 선택<br><small>${SEM_LABEL(g.semester)} 택${g.pick}</small>` : ''}</td><td>${esc(o.group)}</td><td>${esc(o.type)}</td><td class="l">${esc(o.name)} ${infoLink(o.name)}${o.note ? ` <small class="muted">${esc(o.note)}</small>` : ''}</td><td>${o.credits}</td>${SEMS.map((k) => `<td>${k === g.semester ? (on ? '✔' : '○') : ''}</td>`).join('')}</tr>`;
       });
     });
-    h += `</tbody><tfoot><tr><td colspan="5">교과 ${data.summary.subjectCredits} + 창체 ${data.creativeCredits}</td><td colspan="6">총 ${data.summary.totalCredits}학점</td></tr></tfoot></table>`;
+    h += `</tbody><tfoot><tr><td colspan="5">교과 ${data.summary.subjectCredits} + 창체 ${data.creativeCredits}</td><td colspan="6">총 ${data.summary.totalLabel || data.summary.totalCredits}학점</td></tr></tfoot></table>`;
     $('#fullTable').innerHTML = h;
     $('#schoolNotes').innerHTML = `<h3>학교 유의사항</h3>${data.notes ? `<div class="notes">${esc(data.notes)}</div>` : '<p class="muted">배당표에 적힌 유의사항이 없습니다.</p>'}${data.source ? `<p class="muted small">자료 출처: ${esc(data.source)}</p>` : ''}<p class="muted small">[n]은 교차 수강(반별로 학기를 바꿔 수강), ○는 선택 가능, ✔는 내가 고른 과목입니다.</p>`;
   }
