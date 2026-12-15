@@ -313,35 +313,55 @@
       if (mx < x.d) return `${x.gn} 필수 ${data.requiredByGroup[x.gn].required}학점을 채울 수 없어요`;
     }
     // 학교 규칙(X줄)의 과목 개수도 함께 센다: 최대 규칙은 남은 허용치+1까지, 최소 규칙은 모자란 개수까지
-    const rls = (data.rules || []).map((r) => { const now = ruleCount(r, pk); return { r, lim: r.type === 'maxCount' ? r.n - now : Math.max(0, r.n - now) }; }).filter((x) => x.r.type === 'maxCount' || x.lim > 0);
+    // 같은 교과군·학기를 세는 규칙은 한 칸을 같이 쓰고, 남은 묶음에서 더 고를 수 없는 규칙은 아래 개별 검사에 맡긴다
+    const touch = (r) => rem.some((x) => x.r > 0 && (!r.sems || r.sems.includes(x.g.semester)) && x.av.some((o) => r.groups.includes(o.group)));
+    const rls = (data.rules || []).map((r) => { const now = ruleCount(r, pk); return { r, lim: r.type === 'maxCount' ? r.n - now : Math.max(0, r.n - now) }; }).filter((x) => (x.r.type === 'maxCount' || x.lim > 0));
     const bad0 = rls.find((x) => x.r.type === 'maxCount' && x.lim < 0); if (bad0) return bad0.r.msg;
+    const dimKey = (r) => r.groups.slice().sort().join(',') + '@' + (r.sems ? r.sems.slice().sort().join(',') : '*');
+    const dims = []; const rlx = rls.filter((x) => touch(x.r));
+    rlx.forEach((x) => { const k = dimKey(x.r); let d = dims.find((y) => y.k === k); if (!d) { d = { k, r: x.r, cap: 0 }; dims.push(d); } x.d = dims.indexOf(d); d.cap = Math.max(d.cap, x.r.type === 'maxCount' ? x.lim + 1 : x.lim); });
     const R0 = 3 + defs.length;
-    const caps = [Infinity, Infinity, lifeDef, ...defs.map((x) => x.d), ...rls.map((x) => (x.r.type === 'maxCount' ? x.lim + 1 : x.lim))];
-    const vec = (o, sem) => [o.credits, BASIC.includes(o.group) ? o.credits : 0, LIFE.includes(o.group) ? o.credits : 0, ...defs.map((x) => (o.group === x.gn ? o.credits : 0)), ...rls.map((x) => ((!x.r.sems || x.r.sems.includes(sem)) && x.r.groups.includes(o.group) ? 1 : 0))];
-    const overMax = (a) => rls.some((x, k) => x.r.type === 'maxCount' && a[R0 + k] > x.lim);
+    const caps = [Infinity, Infinity, lifeDef, ...defs.map((x) => x.d), ...dims.map((d) => d.cap)];
+    const vec = (o, sem) => [o.credits, BASIC.includes(o.group) ? o.credits : 0, LIFE.includes(o.group) ? o.credits : 0, ...defs.map((x) => (o.group === x.gn ? o.credits : 0)), ...dims.map((d) => ((!d.r.sems || d.r.sems.includes(sem)) && d.r.groups.includes(o.group) ? 1 : 0))];
+    const maxR = rlx.filter((x) => x.r.type === 'maxCount'), minR = rlx.filter((x) => x.r.type === 'minCount');
+    const overMax = (a) => maxR.some((x) => a[R0 + x.d] > x.lim);
     const plus = (p, q) => p.map((v, k) => Math.min(v + q[k], caps[k]));
     const zero = caps.map(() => 0);
+    // 상태 키: 칸마다 상한이 있으니 숫자 하나로 묶어 Map 키로 쓴다(너무 크면 문자열)
+    const ub = caps.map((c, k) => (Number.isFinite(c) ? c : sumRem((o) => (k === 0 || BASIC.includes(o.group) ? o.credits : 0), true)));
+    const mult = []; let span = 1; ub.forEach((u) => { mult.push(span); span *= u + 1; });
+    const keyOf = span < 2 ** 52 ? (a) => { let h = 0; for (let k = 0; k < a.length; k++) h += a[k] * mult[k]; return h; } : (a) => a.join('|');
     // 남은 묶음별로 가능한 (학점, 국수영, 생활교양, 모자란 교과군…) 조합을 정확히 구한 뒤 합쳐 본다
-    let comb = new Map([[zero.join('|'), zero]]); let partial = false;
-    for (const x of rem) {
+    const minOk = (a) => minR.every((x) => a[R0 + x.d] >= x.lim);
+    const allOk = (a) => bNow + a[1] <= basicCap(curTotal + a[0]) && a[2] >= lifeDef && defs.every((x, k) => a[3 + k] >= x.d) && minOk(a);
+    const lastI = rem.reduce((li, x, i) => (x.r ? i : li), -1);
+    let comb = new Map([[keyOf(zero), zero]]); let partial = false, feasible = false;
+    for (let xi = 0; xi < rem.length; xi++) {
+      const x = rem[xi];
       if (!x.r) continue;
       const g = x.g; const have = [...pk[g.id]].reduce((a, i) => a + g.options[i].credits, 0);
-      const st = [new Map([[zero.join('|'), zero]])];
+      const st = [new Map([[keyOf(zero), zero]])];
       for (let c = 0; c < x.r; c++) st.push(new Map());
       x.av.forEach((o) => {
         const v = vec(o, g.semester);
-        for (let c = x.r - 1; c >= 0; c--) st[c].forEach((a) => { const n = plus(a, v); if (!overMax(n)) st[c + 1].set(n.join('|'), n); });
+        for (let c = x.r - 1; c >= 0; c--) st[c].forEach((a) => { const n = plus(a, v); if (!overMax(n)) st[c + 1].set(keyOf(n), n); });
       });
       let opts = [...st[x.r].values()];
       if (g.totalMax) opts = opts.filter((a) => have + a[0] >= g.totalCredits && have + a[0] <= g.totalMax);
       if (!opts.length) return `${SEM_LABEL(g.semester)} 묶음을 ${g.totalCredits}~${g.totalMax}학점으로 맞출 수 없어요`;
+      // 마지막 묶음: 조건을 모두 만족하는 조합이 하나라도 있으면 바로 통과(대부분의 과목은 여기서 끝남)
+      if (xi === lastI && comb.size * opts.length > 2000) {
+        const ca = [...comb.values()];
+        outer: for (const a of ca) for (const b of opts) { const n = plus(a, b); if (!overMax(n) && allOk(n)) { feasible = true; break outer; } }
+        if (feasible) break;
+      }
       const nx = new Map();
-      comb.forEach((a) => opts.forEach((b) => { const n = plus(a, b); if (!overMax(n)) nx.set(n.join('|'), n); }));
+      comb.forEach((a) => opts.forEach((b) => { const n = plus(a, b); if (!overMax(n)) nx.set(keyOf(n), n); }));
       comb = nx;
-      if (!comb.size) { const r = rls.find((x) => x.r.type === 'maxCount'); return r ? r.r.msg : `${SEM_LABEL(g.semester)} 묶음을 채울 수 없어요`; }
+      if (!comb.size) { const r = maxR[0]; return r ? r.r.msg : `${SEM_LABEL(g.semester)} 묶음을 채울 수 없어요`; }
       if (comb.size > 20000) { partial = true; break; } // 안전장치: 너무 많으면 정확한 검사는 건너뜀
     }
-    if (!partial) {
+    if (!partial && !feasible) {
       const states = [...comb.values()];
       const okB = states.filter((a) => bNow + a[1] <= basicCap(curTotal + a[0]));
       if (!okB.length) { const mn = Math.min(...states.map((a) => bNow + a[1])); return `국·수·영이 최소 ${mn}학점이 되어 상한을 넘어요`; }
@@ -355,11 +375,10 @@
         const bad = defs.find((x, k) => !okL.some((a) => a[3 + k] >= x.d)) || defs[0];
         return `${bad.gn} 필수 ${data.requiredByGroup[bad.gn].required}학점을 다른 졸업 요건과 함께 채울 수 없어요`;
       }
-      const minOk = (a) => rls.every((x, k) => x.r.type !== 'minCount' || a[R0 + k] >= x.lim);
       if (!okD.some(minOk)) {
-        const bad = rls.find((x, k) => x.r.type === 'minCount' && !okD.some((a) => a[R0 + k] >= x.lim));
+        const bad = minR.find((x) => !okD.some((a) => a[R0 + x.d] >= x.lim));
         if (bad) return bad.r.msg;
-        const r1 = rls.find((x) => x.r.type === 'minCount');
+        const r1 = minR[0];
         return `${r1 ? r1.r.label : '학교 규칙'}을(를) 다른 졸업 요건과 함께 맞출 수 없어요`;
       }
     }
@@ -372,10 +391,18 @@
     }
     return null;
   }
+  // 같은 묶음에서 교과군·학점이 같고 다른 묶음에 같은 이름이 없는 과목은 검사 결과가 같으니 한 번만 계산한다
+  let riskMemo = null;
   function riskOf(gid, i) {
-    const pk = {}; Object.keys(picks).forEach((g) => (pk[g] = new Set(picks[g])));
+    const g = data.groups.find((x) => x.id === gid); const o = g.options[i]; const k = key(o.name);
+    const shared = data.groups.some((x) => x.id !== gid && x.options.some((y) => key(y.name) === k));
+    const mk = gid + '|' + o.group + '|' + o.credits + '|' + (shared ? k : '');
+    if (riskMemo && riskMemo.has(mk)) return riskMemo.get(mk);
+    const pk = {}; Object.keys(picks).forEach((x) => (pk[x] = new Set(picks[x])));
     pk[gid].add(i);
-    return analyze(pk);
+    const r = analyze(pk);
+    if (riskMemo) riskMemo.set(mk, r);
+    return r;
   }
 
   // ---------- 진로 권장 과목 ----------
@@ -418,7 +445,7 @@
 
     const anyRemote = data.groups.some((g) => g.options.some(isRemote));
     if (anyRemote) html += `<label class="filter small"><input type="checkbox" id="hideRemote" ${hideRemote ? 'checked' : ''}> 온라인학교·공동교육과정 과목 숨기기 <span class="muted">(우리 학교 교실 수업만 보기)</span></label>`;
-    const baseStuck = analyze(picks);
+    const baseStuck = analyze(picks); riskMemo = new Map();
     data.groups.forEach((g) => {
       const n = picks[g.id].size;
       const cls = n === g.pick ? 'done' : n > g.pick ? 'over' : '';
