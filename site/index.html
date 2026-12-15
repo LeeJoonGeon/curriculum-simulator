@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>고교 선택과목 시뮬레이터 · 2027 입학생</title>
-<meta name="description" content="2027학년도 고등학교 입학생을 위한 학교별 선택형 교육과정(고교학점제) 과목 선택 모의 체험">
+<title>고교 선택과목 시뮬레이터</title>
+<meta name="description" content="고등학교 입학생을 위한 학교별 선택형 교육과정(고교학점제) 과목 선택 모의 체험">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E📚%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -13,9 +13,11 @@
   <div class="wrap top-inner">
     <div class="brand">
       <strong>고교 선택과목 시뮬레이터</strong>
-      <span class="muted">2027학년도 입학생 · 2022 개정 교육과정</span>
+      <span class="muted" id="subTitle">2022 개정 교육과정</span>
     </div>
     <div class="school-pick">
+      <label for="yearSelect" class="sr">입학년도</label>
+      <select id="yearSelect"></select>
       <label for="schoolSelect" class="sr">학교 선택</label>
       <select id="schoolSelect"></select>
     </div>
@@ -104,6 +106,7 @@
       <ul>
         <li><b>학생</b>: 관심 진로를 떠올리며 과목을 골라 보고, 이수표를 인쇄해 상담 때 가져가세요.</li>
         <li><b>학부모</b>: 아이가 보낸 공유 링크를 열면 같은 선택을 그대로 볼 수 있습니다.</li>
+        <li><b>과목 설명</b>: 과목 이름 옆 <b>ⓘ</b>를 누르면 서울시교육청 「선택 과목 안내서」의 과목 소개(한 줄 소개, 키워드, 평가 방식, 추천 학생)가 열립니다.</li>
         <li><b>교사</b>: 전체 편성표 탭에서 우리 학교 배당표 엑셀을 올려 바로 미리볼 수 있습니다.</li>
       </ul>
       <p class="muted small">※ 이 사이트는 모의 체험용입니다. 실제 개설 여부, 수강 인원, 시간표는 학교 안내를 따르세요.</p>
@@ -112,6 +115,7 @@
 </main>
 
 <div id="mbar" class="mbar"></div>
+<dialog id="infoDlg" class="idlg"><button type="button" class="iclose" aria-label="닫기">✕</button><div class="ib"></div></dialog>
 
 <footer class="wrap muted small foot">
   학교별 학점 배당표를 바탕으로 만든 비공식 모의 선택 도구입니다. 선택 내용은 이 기기에만 저장됩니다.

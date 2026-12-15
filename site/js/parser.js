@@ -217,6 +217,7 @@
     return {
       version: 1,
       school: schoolName,
+      year: +(((subtitle || '') + (title || '')).match(/(20\d\d)학년도/) || [])[1] || 0,
       title,
       subtitle,
       sourceSheet: found.name,

@@ -13,9 +13,13 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   let schools = [];
+  let fillYears = () => {};
   let data = null;      // 현재 학교 데이터
   let picks = {};       // groupId → Set(index)
   let hints = {};
+  let guide = { subjects: {} }; // 과목 설명 PDF
+  const guideOf = (name) => guide.subjects[key(name)];
+  const infoLink = (name) => guideOf(name) ? `<button type="button" class="info" data-info="${esc(name)}" aria-label="${esc(name)} 과목 설명">ⓘ</button>` : '';
 
   // ---------- 데이터 로드 ----------
   async function init() {
@@ -26,15 +30,27 @@
     $('#fileInput').addEventListener('change', onUpload);
     try { hints = await (await fetch('data/hints.json')).json(); } catch (e) { hints = {}; }
     try { schools = await (await fetch('data/schools.json')).json(); } catch (e) { schools = []; }
+    try { guide = await (await fetch('data/guide.json')).json(); } catch (e) { guide = { subjects: {} }; }
     const local = loadLocalSchool();
-    const sel = $('#schoolSelect');
-    sel.innerHTML = schools.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')
-      + (local ? `<option value="local">${esc(local.school)} (내가 올린 파일)</option>` : '');
-    sel.addEventListener('change', () => loadSchool(sel.value));
-
     const h = parseHash();
-    const first = (h && (h.s === 'local' ? local : schools.find((s) => s.id === h.s)) && h.s) || (schools[0] && schools[0].id) || (local && 'local');
+    const all = () => schools.concat(loadLocalSchool() ? [{ id: 'local', name: loadLocalSchool().school + ' (내가 올린 파일)', year: loadLocalSchool().year || 0 }] : []);
+    const first = (h && all().some((s) => s.id === h.s) && h.s) || (schools[0] && schools[0].id) || (local && 'local');
     if (!first) { $('#groups').innerHTML = '<div class="card">등록된 학교가 없습니다.</div>'; return; }
+    const ysel = $('#yearSelect'), sel = $('#schoolSelect');
+    fillYears = (yearWanted) => {
+      const years = [...new Set(all().map((s) => s.year).filter(Boolean))].sort((a, b) => b - a);
+      ysel.innerHTML = years.map((y) => `<option value="${y}">${y}학년도 입학생</option>`).join('');
+      if (yearWanted) ysel.value = String(yearWanted);
+      fillSchools();
+    };
+    const fillSchools = () => {
+      const y = +ysel.value;
+      sel.innerHTML = all().filter((s) => !y || s.year === y || (s.id === 'local' && !s.year)).sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+        .map((s) => `<option value="${esc(s.id)}">${esc(s.name)}${s.region && s.id !== 'local' ? ' · ' + esc(s.region.replace(/^서울\s*/, '')) : ''}</option>`).join('');
+    };
+    ysel.addEventListener('change', () => { fillSchools(); if (sel.value) loadSchool(sel.value); });
+    sel.addEventListener('change', () => loadSchool(sel.value));
+    fillYears((all().find((s) => s.id === first) || {}).year);
     sel.value = first;
     await loadSchool(first, h && h.s === first ? h.p : null);
 
@@ -63,6 +79,7 @@
     else if (data.warnings && data.warnings.length) { banner.hidden = false; banner.textContent = '배당표 변환 참고: ' + data.warnings.join(' / '); }
     else banner.hidden = true;
     document.title = data.school + ' 선택과목 시뮬레이터';
+    $('#subTitle').textContent = (data.year ? data.year + '학년도 입학생 · ' : '') + '2022 개정 교육과정';
     renderAll();
   }
 
@@ -199,7 +216,7 @@
     const fixedBySem = {};
     data.fixed.forEach((s) => { const k = s.semesters[0] || (s.altSemesters || [])[0]; (fixedBySem[k] = fixedBySem[k] || []).push(s); });
     html += `<div class="card"><div class="group-head"><h3>학교지정 과목</h3><span class="muted small">모두 함께 듣는 과목 ${data.fixed.length}개 · ${data.summary.fixedCredits}학점</span></div>
-      <details><summary class="small muted">학기별로 펼쳐 보기</summary>${SEMS.map((k) => fixedBySem[k] ? `<div class="subj-block"><div class="gname">${SEM_LABEL(k)}</div><div class="fixed-list">${fixedBySem[k].map((s) => `<span>${esc(s.name)} ${s.credits}${s.altSemesters ? ' <em class="muted">(교차)</em>' : ''}</span>`).join('')}</div></div>` : '').join('')}</details></div>`;
+      <details><summary class="small muted">학기별로 펼쳐 보기</summary>${SEMS.map((k) => fixedBySem[k] ? `<div class="subj-block"><div class="gname">${SEM_LABEL(k)}</div><div class="fixed-list">${fixedBySem[k].map((s) => `<span>${esc(s.name)} ${s.credits}${infoLink(s.name)}${s.altSemesters ? ' <em class="muted">(교차)</em>' : ''}</span>`).join('')}</div></div>` : '').join('')}</details></div>`;
 
     data.groups.forEach((g) => {
       const n = picks[g.id].size;
@@ -218,16 +235,16 @@
         const full = !on && n >= g.pick;
         const dis = !on && (elsewhere || full);
         html += `<span class="chip ${on ? 'on' : ''} ${dis ? 'dis' : ''}" role="checkbox" tabindex="0" aria-checked="${on}" data-g="${g.id}" data-i="${i}" title="${elsewhere ? '다른 학기에서 이미 선택한 과목' : ''}">
-          ${o.type ? `<span class="tag t-${esc(o.type)}">${esc(o.type)}</span>` : ''}${esc(o.name)}<span class="cr">${o.credits}</span>${elsewhere && !on ? '<span class="dup">선택됨</span>' : ''}</span>`;
+          ${o.type ? `<span class="tag t-${esc(o.type)}">${esc(o.type)}</span>` : ''}${esc(o.name)}<span class="cr">${o.credits}</span>${elsewhere && !on ? '<span class="dup">선택됨</span>' : ''}${infoLink(o.name)}</span>`;
       });
       if (cur !== null) html += '</div></div>';
       html += '</div>';
     });
     box.innerHTML = html;
     box.querySelectorAll('.chip').forEach((el) => {
-      const act = () => toggle(el.dataset.g, +el.dataset.i, el.classList.contains('dis'));
+      const act = (e) => { if (e && e.target.closest('.info')) return; toggle(el.dataset.g, +el.dataset.i, el.classList.contains('dis')); };
       el.addEventListener('click', act);
-      el.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); act(); } });
+      el.addEventListener('keydown', (e) => { if (e.target !== el) return; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); act(); } });
     });
   }
 
@@ -273,18 +290,38 @@
   function renderFull(ev) {
     let h = `<table class="grid"><thead><tr><th>구분</th><th>교과(군)</th><th>유형</th><th>과목</th><th>학점</th>${SEMS.map((k) => `<th>${k.replace('-', '-')}</th>`).join('')}</tr></thead><tbody>`;
     data.fixed.forEach((s) => {
-      h += `<tr><td>학교지정</td><td>${esc(s.group)}</td><td>${esc(s.type)}</td><td class="l">${esc(s.name)}</td><td>${s.credits}</td>${SEMS.map((k) => `<td>${s.semesters.includes(k) ? s.credits : (s.altSemesters || []).includes(k) ? `[${s.credits}]` : ''}</td>`).join('')}</tr>`;
+      h += `<tr><td>학교지정</td><td>${esc(s.group)}</td><td>${esc(s.type)}</td><td class="l">${esc(s.name)} ${infoLink(s.name)}</td><td>${s.credits}</td>${SEMS.map((k) => `<td>${s.semesters.includes(k) ? s.credits : (s.altSemesters || []).includes(k) ? `[${s.credits}]` : ''}</td>`).join('')}</tr>`;
     });
     data.groups.forEach((g) => {
       g.options.forEach((o, i) => {
         const on = picks[g.id].has(i);
-        h += `<tr class="sel ${on ? 'picked' : ''}"><td>${i === 0 ? `${g.grade}학년 선택<br><small>${SEM_LABEL(g.semester)} 택${g.pick}</small>` : ''}</td><td>${esc(o.group)}</td><td>${esc(o.type)}</td><td class="l">${esc(o.name)}${o.note ? ` <small class="muted">${esc(o.note)}</small>` : ''}</td><td>${o.credits}</td>${SEMS.map((k) => `<td>${k === g.semester ? (on ? '✔' : '○') : ''}</td>`).join('')}</tr>`;
+        h += `<tr class="sel ${on ? 'picked' : ''}"><td>${i === 0 ? `${g.grade}학년 선택<br><small>${SEM_LABEL(g.semester)} 택${g.pick}</small>` : ''}</td><td>${esc(o.group)}</td><td>${esc(o.type)}</td><td class="l">${esc(o.name)} ${infoLink(o.name)}${o.note ? ` <small class="muted">${esc(o.note)}</small>` : ''}</td><td>${o.credits}</td>${SEMS.map((k) => `<td>${k === g.semester ? (on ? '✔' : '○') : ''}</td>`).join('')}</tr>`;
       });
     });
     h += `</tbody><tfoot><tr><td colspan="5">교과 ${data.summary.subjectCredits} + 창체 ${data.creativeCredits}</td><td colspan="6">총 ${data.summary.totalCredits}학점</td></tr></tfoot></table>`;
     $('#fullTable').innerHTML = h;
     $('#schoolNotes').innerHTML = `<h3>학교 유의사항</h3>${data.notes ? `<div class="notes">${esc(data.notes)}</div>` : '<p class="muted">배당표에 적힌 유의사항이 없습니다.</p>'}<p class="muted small">[n]은 교차 수강(반별로 학기를 바꿔 수강), ○는 선택 가능, ✔는 내가 고른 과목입니다.</p>`;
   }
+
+  // ---------- 과목 설명 ----------
+  function openInfo(name) {
+    const g = guideOf(name); if (!g) return;
+    const d = $('#infoDlg');
+    d.querySelector('.ib').innerHTML = `<div class="ih"><div><span class="tag t-${esc(g.type)}">${esc(g.type)}</span> <span class="muted small">${esc(g.group)}</span></div>
+      <h3>${esc(name)}</h3>${g.aliasOf ? `<p class="muted small">「${esc(g.aliasOf)}」 과목 설명을 보여드려요.</p>` : ''}</div>
+      ${g.oneLine ? `<p class="one">${esc(g.oneLine)}</p>` : ''}
+      ${g.keywords ? `<p class="kw">${g.keywords.split(/\s+/).filter(Boolean).map((k) => `<span>${esc(k)}</span>`).join('')}</p>` : ''}
+      <dl>${g.credits ? `<dt>편성 학점</dt><dd>${esc(g.credits)}</dd>` : ''}${g.eval ? `<dt>평가</dt><dd>${esc(g.eval)}</dd>` : ''}</dl>
+      ${g.recommend && g.recommend.length ? `<h4>이런 학생에게 추천해요</h4><ul>${g.recommend.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
+      <p class="muted small src">출처: ${esc(guide.source)}${g.page ? `, ${g.page}쪽` : ''}</p>`;
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.info');
+    if (b) { e.preventDefault(); e.stopPropagation(); openInfo(b.dataset.info); return; }
+    const d = $('#infoDlg');
+    if (e.target === d || e.target.closest('.iclose')) d.close();
+  }, true);
 
   // ---------- 탭 ----------
   function bindTabs() { document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab))); }
@@ -307,11 +344,8 @@
         d.id = 'local';
         localStorage.setItem('sim:localdata', JSON.stringify(d));
         log.textContent = `✓ ${d.school}\n시트: ${d.sourceSheet}\n학교지정 ${d.fixed.length}과목 (${d.summary.fixedCredits}학점)\n선택 묶음: ${d.groups.map((g) => `${SEM_LABEL(g.semester)} 택${g.pick}/${g.options.length}`).join(', ')}\n총 ${d.summary.totalCredits}학점` + (d.warnings.length ? '\n\n주의:\n- ' + d.warnings.join('\n- ') : '');
-        const sel = $('#schoolSelect');
-        let opt = sel.querySelector('option[value="local"]');
-        if (!opt) { opt = document.createElement('option'); opt.value = 'local'; sel.appendChild(opt); }
-        opt.textContent = d.school + ' (내가 올린 파일)';
-        sel.value = 'local';
+        fillYears(d.year);
+        $('#schoolSelect').value = 'local';
         try { localStorage.removeItem('sim:picks:local'); } catch (er) {}
         await loadSchool('local');
         showTab('select');
