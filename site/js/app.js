@@ -224,7 +224,7 @@
       const n = picks[g.id].size;
       const cls = n === g.pick ? 'done' : n > g.pick ? 'over' : '';
       const each = g.options[0] ? g.options[0].credits : '';
-      html += `<div class="card" id="card-${g.id}"><div class="group-head"><h3>${SEM_LABEL(g.semester)} 선택</h3>
+      html += `<div class="card" id="card-${g.id}"><div class="group-head"><h3>${SEM_LABEL(g.semester)} 선택${data.groups.filter((x) => x.semester === g.semester).length > 1 ? ` <span class="muted small">(${esc(g.options.map((o) => o.group).filter((v, i, s) => s.indexOf(v) === i).length === 1 ? g.options[0].group : '묶음 ' + (data.groups.filter((x) => x.semester === g.semester).indexOf(g) + 1))})</span>` : ''}</h3>
         <span class="count ${cls}">${n} / ${g.pick}과목</span></div>
         <div class="muted small">${g.options.length}과목 중 ${g.pick}과목 선택 · 과목당 ${each}학점 · 합계 ${g.totalCredits}학점</div>`;
       const items = sortByGroup(g.options.map((o, i) => ({ o, i })));
@@ -302,7 +302,7 @@
     });
     h += `</tbody><tfoot><tr><td colspan="5">교과 ${data.summary.subjectCredits} + 창체 ${data.creativeCredits}</td><td colspan="6">총 ${data.summary.totalCredits}학점</td></tr></tfoot></table>`;
     $('#fullTable').innerHTML = h;
-    $('#schoolNotes').innerHTML = `<h3>학교 유의사항</h3>${data.notes ? `<div class="notes">${esc(data.notes)}</div>` : '<p class="muted">배당표에 적힌 유의사항이 없습니다.</p>'}<p class="muted small">[n]은 교차 수강(반별로 학기를 바꿔 수강), ○는 선택 가능, ✔는 내가 고른 과목입니다.</p>`;
+    $('#schoolNotes').innerHTML = `<h3>학교 유의사항</h3>${data.notes ? `<div class="notes">${esc(data.notes)}</div>` : '<p class="muted">배당표에 적힌 유의사항이 없습니다.</p>'}${data.source ? `<p class="muted small">자료 출처: ${esc(data.source)}</p>` : ''}<p class="muted small">[n]은 교차 수강(반별로 학기를 바꿔 수강), ○는 선택 가능, ✔는 내가 고른 과목입니다.</p>`;
   }
 
   // ---------- 과목 설명 ----------
