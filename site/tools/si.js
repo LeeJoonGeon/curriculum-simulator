@@ -68,6 +68,9 @@
     }
     return summarize();
   };
+  SI._cfb = cfb; SI._inflate = inflate; SI._recs = recs; SI._txt = txt;
+  // 문서 순서대로 그림 번호(BinItemID): 그림 개체(태그 85) offset 71
+  SI.hwpOrder = async (idx) => { const C = cfb(await SI.fetch(idx)); const comp = C.get('FileHeader')[36] & 1; const out = []; for (const e of C.ents.filter((x) => /^Section\d+$/.test(x.name))) { let sec = C.get(e.name); if (comp) sec = await inflate(sec); recs(sec).forEach((r) => { if (r.tag === 67 && r.lvl < 3) { const t = txt(r.d).trim(); if (t) out.push(t.slice(0, 30)); } if (r.tag === 85 && r.d.length > 73) out.push('[BIN' + (r.d[71] | (r.d[72] << 8)) + ']'); }); } return out.join('\n'); };
   // HWP 안에 그림으로 들어간 표: BinData 그림을 꺼내 화면에 띄움
   const isImg = (d) => (d[0] === 0x89 && d[1] === 0x50) || (d[0] === 0xFF && d[1] === 0xD8) || (d[0] === 0x42 && d[1] === 0x4D) || (d[0] === 0x47 && d[1] === 0x49);
   SI.hwpImgs = async (idx) => {
