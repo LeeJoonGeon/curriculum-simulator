@@ -155,7 +155,7 @@
     const life = LIFE.reduce((s, g) => s + (byG[g] || 0), 0);
     checks.push(life >= lifeNeed
       ? { s: 'ok', t: `기술·가정/정보·제2외국어/한문·교양 ${life}학점 (최소 ${lifeNeed})` }
-      : { s: allPicked ? 'bad' : 'warn', t: `기술·가정/정보·제2외국어/한문·교양 ${life}학점: ${lifeNeed}학점 이상 필요 (${lifeNeed - life}학점 부족)` });
+      : { s: allPicked ? 'bad' : 'warn', t: `기술·가정/정보·제2외국어/한문·교양 ${life}학점: ${lifeNeed}학점 이상 필요 (이 교과 선택과목 ${Math.ceil((lifeNeed - life) / 3)}개 더)` });
 
     // 교과군별 필수
     const short = [];
