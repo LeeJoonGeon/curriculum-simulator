@@ -430,5 +430,133 @@
   "region": "서울 양천구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "nowon-2026",
+  "name": "노원고등학교",
+  "year": 2026,
+  "region": "서울 노원구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "daejing-2026",
+  "name": "대진여자고등학교",
+  "year": 2026,
+  "region": "서울 노원구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "buram-2026",
+  "name": "불암고등학교",
+  "year": 2026,
+  "region": "서울 노원구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "sanggye-2026",
+  "name": "상계고등학교",
+  "year": 2026,
+  "region": "서울 노원구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "sangmyeong-2026",
+  "name": "상명고등학교",
+  "year": 2026,
+  "region": "서울 노원구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "seorabeol-2026",
+  "name": "서라벌고등학교",
+  "year": 2026,
+  "region": "서울 노원구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "surak-2026",
+  "name": "수락고등학교",
+  "year": 2026,
+  "region": "서울 노원구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "yeomgwang-2026",
+  "name": "염광고등학교",
+  "year": 2026,
+  "region": "서울 노원구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "youngsin-2026",
+  "name": "영신여자고등학교",
+  "year": 2026,
+  "region": "서울 노원구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "yonghwa-2026",
+  "name": "용화여자고등학교",
+  "year": 2026,
+  "region": "서울 노원구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "wolgye-2026",
+  "name": "월계고등학교",
+  "year": 2026,
+  "region": "서울 노원구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "jaehyun-2026",
+  "name": "재현고등학교",
+  "year": 2026,
+  "region": "서울 노원구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "cheongwon-2026",
+  "name": "청원고등학교",
+  "year": 2026,
+  "region": "서울 노원구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "cheongwong-2026",
+  "name": "청원여자고등학교",
+  "year": 2026,
+  "region": "서울 노원구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "sahmyook-2026",
+  "name": "한국삼육고등학교",
+  "year": 2026,
+  "region": "서울 노원구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "hyeseong-2026",
+  "name": "혜성여자고등학교",
+  "year": 2026,
+  "region": "서울 노원구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
  }
 ]
