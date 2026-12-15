@@ -1006,5 +1006,53 @@
   "region": "서울 마포구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "gajaeul-2026",
+  "name": "가재울고등학교",
+  "year": 2026,
+  "region": "서울 서대문구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "myeongji-2026",
+  "name": "명지고등학교",
+  "year": 2026,
+  "region": "서울 서대문구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "ewhageumran-2026",
+  "name": "이화여자대학교사범대학부속이화금란고등학교",
+  "year": 2026,
+  "region": "서울 서대문구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "inchang-2026",
+  "name": "인창고등학교",
+  "year": 2026,
+  "region": "서울 서대문구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "jungangg-2026",
+  "name": "중앙여자고등학교",
+  "year": 2026,
+  "region": "서울 서대문구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "hansung-2026",
+  "name": "한성고등학교",
+  "year": 2026,
+  "region": "서울 서대문구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
  }
 ]
