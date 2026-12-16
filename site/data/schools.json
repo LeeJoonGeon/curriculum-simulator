@@ -1606,5 +1606,37 @@
   "region": "서울 종로구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-16"
+ },
+ {
+  "id": "sungdong-2026",
+  "name": "성동고등학교",
+  "year": 2026,
+  "region": "서울 중구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "ewhaw-2026",
+  "name": "이화여자고등학교",
+  "year": 2026,
+  "region": "서울 중구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "jangchung-2026",
+  "name": "장충고등학교",
+  "year": 2026,
+  "region": "서울 중구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "hwanil-2026",
+  "name": "환일고등학교",
+  "year": 2026,
+  "region": "서울 중구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
  }
 ]
