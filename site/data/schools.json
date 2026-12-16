@@ -1334,5 +1334,109 @@
   "region": "서울 강북구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-15"
+ },
+ {
+  "id": "gocheok-2026",
+  "name": "고척고등학교",
+  "year": 2026,
+  "region": "서울 구로구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "guro-2026",
+  "name": "구로고등학교",
+  "year": 2026,
+  "region": "서울 구로구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "guil-2026",
+  "name": "구일고등학교",
+  "year": 2026,
+  "region": "서울 구로구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "sindorim-2026",
+  "name": "신도림고등학교",
+  "year": 2026,
+  "region": "서울 구로구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "woosin-2026",
+  "name": "우신고등학교",
+  "year": 2026,
+  "region": "서울 구로구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-15"
+ },
+ {
+  "id": "geumcheon-2026",
+  "name": "금천고등학교",
+  "year": 2026,
+  "region": "서울 금천구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "doksan-2026",
+  "name": "독산고등학교",
+  "year": 2026,
+  "region": "서울 금천구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "dongilw-2026",
+  "name": "동일여자고등학교",
+  "year": 2026,
+  "region": "서울 금천구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "munil-2026",
+  "name": "문일고등학교",
+  "year": 2026,
+  "region": "서울 금천구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "nuwon-2026",
+  "name": "누원고등학교",
+  "year": 2026,
+  "region": "서울 도봉구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "jaun-2026",
+  "name": "자운고등학교",
+  "year": 2026,
+  "region": "서울 도봉구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "jeongui-2026",
+  "name": "정의여자고등학교",
+  "year": 2026,
+  "region": "서울 도봉구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "changdong-2026",
+  "name": "창동고등학교",
+  "year": 2026,
+  "region": "서울 도봉구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
  }
 ]
