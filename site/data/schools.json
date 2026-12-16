@@ -1478,5 +1478,53 @@
   "region": "서울 성동구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-16"
+ },
+ {
+  "id": "daeyoung-2026",
+  "name": "대영고등학교",
+  "year": 2026,
+  "region": "서울 영등포구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "seonyu-2026",
+  "name": "선유고등학교",
+  "year": 2026,
+  "region": "서울 영등포구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "yeouido-2026",
+  "name": "여의도고등학교",
+  "year": 2026,
+  "region": "서울 영등포구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "yeongdeungpow-2026",
+  "name": "영등포여자고등학교",
+  "year": 2026,
+  "region": "서울 영등포구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "yeongsin-2026",
+  "name": "영신고등학교",
+  "year": 2026,
+  "region": "서울 영등포구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "janghun-2026",
+  "name": "장훈고등학교",
+  "year": 2026,
+  "region": "서울 영등포구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
  }
 ]
