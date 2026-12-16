@@ -1041,11 +1041,11 @@
  },
  {
   "id": "jungangg-2026",
-  "name": "중앙여자고등학교",
+  "name": "중앙고등학교",
   "year": 2026,
-  "region": "서울 서대문구",
+  "region": "서울 종로구",
   "subtitle": "2026학년도 입학생",
-  "updated": "2026-12-15"
+  "updated": "2026-12-16"
  },
  {
   "id": "hansung-2026",
@@ -1564,6 +1564,46 @@
   "name": "중경고등학교",
   "year": 2026,
   "region": "서울 용산구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "gyeongbok-2026",
+  "name": "경복고등학교",
+  "year": 2026,
+  "region": "서울 종로구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "daesin-2026",
+  "name": "대신고등학교",
+  "year": 2026,
+  "region": "서울 종로구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "duksungw-2026",
+  "name": "덕성여자고등학교",
+  "year": 2026,
+  "region": "서울 종로구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "baehwaw-2026",
+  "name": "배화여자고등학교",
+  "year": 2026,
+  "region": "서울 종로구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "sangmyeongw-2026",
+  "name": "상명대학교사범대학부속여자고등학교",
+  "year": 2026,
+  "region": "서울 종로구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-16"
  }
