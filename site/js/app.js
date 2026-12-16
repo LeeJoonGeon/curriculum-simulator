@@ -29,7 +29,15 @@
   const infoLink = (name) => guideOf(name) ? `<button type="button" class="info" data-info="${esc(name)}" aria-label="${esc(name)} 과목 설명">ⓘ</button>` : '';
 
   // ---------- 데이터 로드 ----------
+  // 헤더가 위에 붙어 있는 넓은 화면에서만 그 높이만큼 점검 카드를 내려 붙임
+  function syncHeaderH() {
+    const top = document.querySelector('.top');
+    const h = top && getComputedStyle(top).position === 'sticky' ? top.offsetHeight : 0;
+    document.documentElement.style.setProperty('--hh', h + 'px');
+  }
   async function init() {
+    syncHeaderH(); window.addEventListener('resize', syncHeaderH);
+    if (window.ResizeObserver) new ResizeObserver(syncHeaderH).observe(document.querySelector('.top'));
     bindTabs();
     $('#btnReset').onclick = () => { if (data && confirmReset()) { Object.keys(picks).forEach((g) => (picks[g] = new Set())); save(); renderAll(); } };
     $('#btnShare').onclick = share;
@@ -545,7 +553,7 @@
       + (ev.allPicked && !ev.errors ? '<li class="ok"><b>졸업 요건을 모두 채운 시간표예요!</b></li>' : '');
     const st = ev.errors ? ['bad', `문제 ${ev.errors}건`] : ev.allPicked ? ['ok', '요건 충족'] : ['warn', '선택 중'];
     $('#mbar').innerHTML = `<span>학점 <b>${ev.total}/${ev.target}</b></span><span>과목 <b>${pickedN}/${needN}</b></span><span class="st ${st[0]}">${st[1]}</span>`;
-    $('#mbar').onclick = () => { showTab('select'); };
+    $('#mbar').onclick = () => { if (!$('#tab-select').classList.contains('on')) showTab('select'); const sd = $('#tab-select .side'); if (sd) sd.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     renderMajor(ev);
     renderSlots();
     $('#hintsBox').innerHTML = ev.soft.length ? `<details class="small"><summary>과목 순서 참고 ${ev.soft.length}건</summary><ul>${ev.soft.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></details>` : '';
@@ -556,12 +564,16 @@
     ev.list.forEach((s) => s.sem && perSem[s.sem] && perSem[s.sem].push(s));
     const creOf = (k) => data.creativeBySem ? data.creativeBySem[SEMS.indexOf(k)] : data.creativeCredits / 6;
     const sum = (k) => perSem[k].reduce((a, s) => a + s.credits, 0);
-    let h = `<table class="grid"><thead><tr>${SEMS.map((k) => `<th>${SEM_LABEL(k)}</th>`).join('')}</tr></thead><tbody><tr>`;
-    h += SEMS.map((k) => `<td style="vertical-align:top"><div class="plan-cell">${perSem[k].sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)).map((s) => `<span class="${s.fixed ? '' : 'mine'}">${esc(s.name)} <small>${s.credits}</small></span>`).join('')}</div></td>`).join('');
+    SEMS.forEach((k) => perSem[k].sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)));
+    const cell = (k) => `<div class="plan-cell">${perSem[k].map((s) => `<span class="${s.fixed ? '' : 'mine'}">${esc(s.name)} <small>${s.credits}</small></span>`).join('')}</div>`;
     const es = evalStats(ev.list);
+    const evTxt = (k) => `5등급 ${es.bySem[k].rank}과목${es.bySem[k].abs ? ` · 절대평가 ${es.bySem[k].abs}` : ''}${es.bySem[k].unk ? ` · 확인 필요 ${es.bySem[k].unk}` : ''}`;
+    let h = `<table class="grid"><thead><tr>${SEMS.map((k) => `<th>${SEM_LABEL(k)}</th>`).join('')}</tr></thead><tbody><tr>`;
+    h += SEMS.map((k) => `<td style="vertical-align:top">${cell(k)}</td>`).join('');
     h += `</tr></tbody><tfoot><tr>${SEMS.map((k) => `<td>교과 ${sum(k)} + 창체 ${creOf(k)} = ${sum(k) + creOf(k)}</td>`).join('')}</tr>
-      <tr class="evrow">${SEMS.map((k) => `<td>5등급 ${es.bySem[k].rank}과목${es.bySem[k].abs ? ` · 절대평가 ${es.bySem[k].abs}` : ''}${es.bySem[k].unk ? ` · 확인 필요 ${es.bySem[k].unk}` : ''}</td>`).join('')}</tr></tfoot></table>`;
-    $('#planTable').innerHTML = `<div style="padding:10px 12px"><b>${esc(data.school)}</b> · 총 ${ev.total}학점 <span class="muted small">(파란색 = 내가 고른 과목)</span></div>` + h;
+      <tr class="evrow">${SEMS.map((k) => `<td>${evTxt(k)}</td>`).join('')}</tr></tfoot></table>`;
+    h += `<div class="plan-m">${SEMS.map((k) => `<div class="pm"><h4>${SEM_LABEL(k)}</h4>${cell(k)}<div class="pf">교과 ${sum(k)} + 창체 ${creOf(k)} = ${sum(k) + creOf(k)}<span>${evTxt(k)}</span></div></div>`).join('')}</div>`;
+    $('#planTable').innerHTML = `<div class="plan-head"><b>${esc(data.school)}</b> · 총 ${ev.total}학점 <span class="muted small">(파란색 = 내가 고른 과목)</span></div>` + h;
     $('#evalSum').innerHTML = `<b>평가 방식 요약</b> · 3년 동안 석차등급(5등급)이 나오는 과목 <b>${es.rank}</b>개, 석차등급 없이 성취도만 나오는 과목 <b>${es.abs}</b>개${es.unk ? `, 확인이 필요한 과목 ${es.unk}개(${esc(es.unkNames.join(', '))})` : ''}.
       <span class="muted">2025학년도 고1부터 대부분의 과목은 성취도(A~E)와 5등급이 함께 나오고, 사회·과학 융합선택 9과목과 체육·예술(A~C), 교양·과학탐구실험(P)은 석차등급이 없어요. 학교 개설 과목은 학교 안내를 확인하세요.</span>`;
     const maxG = Math.max(...Object.values(ev.byG), 1);
@@ -591,15 +603,30 @@
     SEMS.forEach((k) => perSem[k].sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)));
     const creOf = (k) => (data.creativeBySem ? data.creativeBySem[SEMS.indexOf(k)] : data.creativeCredits / 6);
     const F = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Pretendard",sans-serif';
-    const W = 1240, pad = 28, colW = (W - pad * 2) / 6, rowH = 30, top = 128;
-    const maxN = Math.max(...SEMS.map((k) => perSem[k].length), 1);
-    const H = top + 40 + maxN * rowH + 130;
+    const W = 1240, pad = 28, colW = (W - pad * 2) / 6, rowH = 30, lineH = 17, top = 128;
+    // 긴 과목명은 잘라내지 않고 두 줄까지 나눠 씀 (칸 높이를 줄 수에 맞춤)
+    const mc = document.createElement('canvas').getContext('2d');
+    const wrap = (t, w, font) => {
+      mc.font = font; if (mc.measureText(t).width <= w) return [t];
+      let cut = t.length; while (cut > 1 && mc.measureText(t.slice(0, cut)).width > w) cut--;
+      const sp = t.lastIndexOf(' ', cut); if (sp > cut / 2) cut = sp;
+      let rest = t.slice(cut).trim();
+      if (mc.measureText(rest).width > w) { while (rest.length > 1 && mc.measureText(rest + '…').width > w) rest = rest.slice(0, -1); rest += '…'; }
+      return [t.slice(0, cut).trim(), rest];
+    };
+    const fontOf = (sb) => `${sb.fixed ? 400 : 600} 13.5px ${F}`;
+    SEMS.forEach((k) => perSem[k].forEach((sb) => { sb._ln = wrap(sb.name, colW - 44, fontOf(sb)); sb._h = rowH + (sb._ln.length - 1) * lineH; }));
+    const colH = (k) => perSem[k].reduce((a, sb) => a + sb._h, 0);
+    const bodyH = Math.max(...SEMS.map(colH), rowH);
+    const H = top + 40 + bodyH + 130;
     const c = document.createElement('canvas'); const sc = 2; c.width = W * sc; c.height = H * sc;
     const x = c.getContext('2d'); x.scale(sc, sc);
     const rr = (px, py, w, h, r) => { x.beginPath(); if (x.roundRect) x.roundRect(px, py, w, h, r); else x.rect(px, py, w, h); };
     const fit = (t, w) => { if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
-    x.fillStyle = '#1d2330'; x.font = `700 26px ${F}`; x.fillText(data.school + ' 3년 이수표', pad, 48);
+    x.fillStyle = '#1d2330'; let tf = 26; x.font = `700 ${tf}px ${F}`;
+    while (tf > 16 && x.measureText(data.school + ' 3년 이수표').width > W - pad * 2) { tf--; x.font = `700 ${tf}px ${F}`; }
+    x.fillText(data.school + ' 3년 이수표', pad, 48);
     x.fillStyle = '#6b7385'; x.font = `400 15px ${F}`;
     const st = ev.errors ? `확인할 문제 ${ev.errors}건` : ev.allPicked ? '졸업 요건을 모두 채운 시간표' : '아직 고르는 중';
     x.fillText(`${data.year ? data.year + '학년도 입학생 · ' : ''}총 ${ev.total}학점 · ${st} · 5등급 과목 ${es.rank}개 · 절대평가 ${es.abs}개`, pad, 76);
@@ -609,15 +636,16 @@
       const cx = pad + ci * colW;
       x.fillStyle = '#f3f5f9'; rr(cx + 3, top, colW - 6, 32, 6); x.fill();
       x.fillStyle = '#1d2330'; x.font = `600 15px ${F}`; x.fillText(SEM_LABEL(k), cx + 12, top + 21);
-      perSem[k].forEach((sb, ri) => {
-        const y = top + 40 + ri * rowH;
-        x.fillStyle = sb.fixed ? '#f1f3f7' : '#e8eefc'; rr(cx + 3, y, colW - 6, rowH - 4, 6); x.fill();
-        x.fillStyle = sb.fixed ? '#1d2330' : '#2f5bd3'; x.font = `${sb.fixed ? 400 : 600} 13.5px ${F}`;
-        x.fillText(fit(sb.name, colW - 44), cx + 10, y + 18);
+      let y = top + 40;
+      perSem[k].forEach((sb) => {
+        x.fillStyle = sb.fixed ? '#f1f3f7' : '#e8eefc'; rr(cx + 3, y, colW - 6, sb._h - 4, 6); x.fill();
+        x.fillStyle = sb.fixed ? '#1d2330' : '#2f5bd3'; x.font = fontOf(sb);
+        sb._ln.forEach((ln, li) => x.fillText(fit(ln, colW - 44), cx + 10, y + 18 + li * lineH));
         x.fillStyle = '#6b7385'; x.font = `400 12px ${F}`; x.textAlign = 'right'; x.fillText(String(sb.credits), cx + colW - 12, y + 18); x.textAlign = 'left';
+        y += sb._h;
       });
       const sum = perSem[k].reduce((a, sb) => a + sb.credits, 0);
-      const fy = top + 40 + maxN * rowH + 8;
+      const fy = top + 40 + bodyH + 8;
       x.fillStyle = '#1d2330'; x.font = `600 13px ${F}`; x.fillText(`교과 ${sum} + 창체 ${creOf(k)}`, cx + 10, fy + 14);
       x.fillStyle = '#6b7385'; x.font = `400 12px ${F}`; x.fillText(`5등급 ${es.bySem[k].rank}과목`, cx + 10, fy + 32);
     });
@@ -881,6 +909,8 @@
     document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
     document.querySelectorAll('.tab').forEach((s) => s.classList.toggle('on', s.id === 'tab-' + t));
     window.scrollTo(0, 0);
+    const nav = document.querySelector('.tabs'), b = nav && nav.querySelector('button.on');
+    if (b && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: Math.max(0, b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2), behavior: 'smooth' });
   }
 
   // ---------- 업로드 ----------

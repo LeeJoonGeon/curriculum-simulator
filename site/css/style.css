@@ -25,13 +25,7 @@ h2{font-size:20px;margin:18px 0 8px} h3{font-size:16px;margin:0 0 8px}
 
 .banner{margin:12px 0;padding:10px 14px;border-radius:var(--r);background:var(--warn-weak);color:var(--warn);font-size:14px}
 .layout{display:grid;grid-template-columns:1fr 330px;gap:16px;margin-top:16px;align-items:start}
-@media (max-width:900px){.layout{grid-template-columns:1fr}.side{order:-1;position:static}
-.mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:10px 16px;gap:10px;align-items:center;justify-content:space-between;font-size:14px;box-shadow:0 -4px 12px rgba(0,0,0,.05)}
-.mbar b{font-size:16px}.mbar .st{padding:3px 10px;border-radius:99px;font-weight:600}
-.mbar .st.ok{background:var(--ok-weak);color:var(--ok)}.mbar .st.bad{background:var(--bad-weak);color:var(--bad)}.mbar .st.warn{background:var(--warn-weak);color:var(--warn)}
-body{padding-bottom:60px}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
-.side{position:sticky;top:156px;align-self:start}
 .mbar{display:none}
 
 .group-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -134,7 +128,7 @@ table.cmp td{font-size:12.5px;white-space:nowrap}
 .contact{background:#1d2330;color:#dfe3ea;font-size:12.5px}
 .contact .wrap{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding-top:5px;padding-bottom:5px;flex-wrap:wrap}
 .contact a{color:#fff}
-@media (max-width:900px){.top{position:static}.school-pick select{font-size:14px;padding:7px 8px}.school-pick #schoolSelect{flex:1 1 100%}}
+@media (max-width:900px){.top{position:static}.school-pick select{font-size:16px;padding:7px 8px}.school-pick #schoolSelect{flex:1 1 100%}}
 
 /* 2026-12 개선 */
 .gx{display:inline-flex;align-items:center;gap:4px;color:var(--muted);white-space:nowrap}
@@ -168,3 +162,76 @@ tr.mjrow td.ok{background:var(--ok-weak);color:var(--ok)}
 tr.mjrow td.no{color:var(--muted)}
 .mjnote{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .cmpbar select:disabled{opacity:.5}
+
+/* 2026-12-16 반응형·가독성 정리 */
+body{word-break:keep-all;overflow-wrap:break-word}
+.tag,.count,.cc,.bdg{white-space:nowrap}
+.chip{max-width:100%;text-align:left}
+/* 넓은 화면: 점검 카드는 오른쪽에 붙어 따라오되 헤더에 가리지 않고, 길면 안에서 스크롤 */
+.side{position:sticky;top:calc(var(--hh,0px) + 12px);align-self:start;max-height:calc(100vh - var(--hh,0px) - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border-radius:var(--r)}
+.side>.card:last-child{margin-bottom:0}
+@media (max-width:1100px){.layout{grid-template-columns:1fr 300px}}
+/* 휴대폰: 한 줄 배치, 과목 고르기를 먼저 보여 주고 점검 카드는 아래로. 아래 고정 막대를 누르면 점검 카드로 이동 */
+@media (max-width:760px){
+  .layout{grid-template-columns:1fr}
+  .side{position:static;max-height:none;overflow:visible;scroll-margin-top:12px}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:10px;align-items:center;justify-content:space-between;font-size:14px;box-shadow:0 -4px 12px rgba(0,0,0,.05);cursor:pointer}
+  .mbar b{font-size:16px}.mbar .st{padding:3px 10px;border-radius:99px;font-weight:600;white-space:nowrap}
+  .mbar .st.ok{background:var(--ok-weak);color:var(--ok)}.mbar .st.bad{background:var(--bad-weak);color:var(--bad)}.mbar .st.warn{background:var(--warn-weak);color:var(--warn)}
+  body{padding-bottom:64px}
+  .tabs button{padding:10px 9px;font-size:14px}
+  .card{padding:14px}
+  h2{font-size:18px}
+  .guide ul{padding-left:20px}
+  .idlg{padding:20px 16px 14px}
+}
+/* 3년 이수표: 열 너비 고르게, 학점은 오른쪽 */
+#planTable table.grid{table-layout:fixed}
+.plan-cell span{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.plan-cell span small{color:var(--muted);font-weight:400;flex:none}
+.plan-cell span.mine small{color:var(--pri)}
+.plan-m{display:none}
+.plan-head{padding:10px 12px;border-bottom:1px solid var(--line)}
+@media (max-width:760px){
+  #planTable{overflow:visible;background:none;border:0}
+  #planTable .plan-head{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px}
+  #planTable table.grid{display:none}
+  .plan-m{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pm{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .pm h4{margin:0;font-size:14px;background:#f3f5f9;border-radius:6px;padding:4px 8px}
+  .pm .plan-cell{font-size:13px;flex:1}
+  .pm .pf{font-size:12px;font-weight:600;border-top:1px solid var(--line);padding-top:6px}
+  .pm .pf span{display:block;font-weight:400;color:var(--muted)}
+  .row-between .btns{width:100%}.row-between .btns .btn{flex:1}
+}
+@media (max-width:340px){.plan-m{grid-template-columns:1fr}}
+.bars{max-width:760px}
+@media (max-width:760px){.bars{grid-template-columns:96px 1fr 50px}}
+/* 전체 편성표: 짧은 칸은 줄바꿈 없이, 과목 칸은 충분히 */
+#fullTable th,#fullTable td{white-space:nowrap}
+#fullTable td.l{white-space:normal;min-width:180px}
+/* 학교 비교: 긴 학교 이름은 줄바꿈, 과목 칸은 가로 스크롤 때 고정 */
+table.cmp th{white-space:normal;word-break:break-all;min-width:64px;max-width:120px;line-height:1.35}
+table.cmp th:first-child,table.cmp td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 var(--line)}
+table.cmp th:first-child{background:#f3f5f9;z-index:2}
+table.cmp tr.mjrow td:first-child{background:#f8fafc}
+@media (max-width:760px){
+  .cmpbar{display:grid;grid-template-columns:1fr;gap:8px}
+  .cmpbar>label:not(.small){display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px}
+  .cmpbar select,.cmpbar input[type=search]{width:100%;min-width:0;font-size:16px}
+  table.cmp td:first-child{white-space:normal;min-width:120px;max-width:150px}
+}
+@media (max-width:760px){.msel{font-size:16px}}
+@media print{.plan-m{display:none!important}#planTable table.grid{display:table!important}.plan-head{border:0}}
+.school-pick select{max-width:100%}
+@media (max-width:900px){.school-pick #schoolSelect{min-width:0;width:100%}}
+@media (max-width:760px){
+  .top-inner{display:block}
+  .brand{margin-bottom:8px}
+  .school-pick{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px}
+  .school-pick select{width:100%;min-width:0}
+  .school-pick #schoolSelect{grid-column:1/-1}
+  .school-pick .gx{grid-column:1/3}
+  .school-pick .lnk{justify-self:end}
+}
+table.cmp th .lnk{display:inline-block;max-width:9em;line-height:1.35}
