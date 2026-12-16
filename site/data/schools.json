@@ -1526,5 +1526,45 @@
   "region": "서울 영등포구",
   "subtitle": "2026학년도 입학생",
   "updated": "2026-12-16"
+ },
+ {
+  "id": "baemun-2026",
+  "name": "배문고등학교",
+  "year": 2026,
+  "region": "서울 용산구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "seongsimw-2026",
+  "name": "성심여자고등학교",
+  "year": 2026,
+  "region": "서울 용산구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "sinkwangw-2026",
+  "name": "신광여자고등학교",
+  "year": 2026,
+  "region": "서울 용산구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "yongsan-2026",
+  "name": "용산고등학교",
+  "year": 2026,
+  "region": "서울 용산구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
+ },
+ {
+  "id": "jungkyung-2026",
+  "name": "중경고등학교",
+  "year": 2026,
+  "region": "서울 용산구",
+  "subtitle": "2026학년도 입학생",
+  "updated": "2026-12-16"
  }
 ]
