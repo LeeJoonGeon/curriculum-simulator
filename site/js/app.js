@@ -22,6 +22,8 @@
   let sex = '';          // 학생 성별: 'M' 여고 제외 · 'F' 남고 제외 · '' 밝히지 않음(모두 보기). 이 기기에만 저장
   let contacts = { schools: {} }; // 학교별 공개 연락처와 남고/여고/공학 구분 (data/contacts.json)
   let undoPicks = null;  // 추천 채우기 직전 선택
+  let okOpen = false;    // 점검 카드: '통과한 점검'을 펼쳐 두었는지
+  let slotOpen = null;   // 여러 안 저장: 직접 접거나 펼친 상태 (null이면 저장한 안이 있을 때만 펼침)
   const contactOf = (id) => contacts.schools[id] || null;
   // 남고 'M' · 여고 'F' · 공학 'C'. 목록에 없는 학교는 이름으로만 짐작
   const sexOf = (x) => (contactOf(x.id) || {}).sex || (/여자고등학교|여고$/.test(x.name || '') ? 'F' : 'C');
@@ -42,8 +44,15 @@
     const h = top && getComputedStyle(top).position === 'sticky' ? top.offsetHeight : 0;
     document.documentElement.style.setProperty('--hh', h + 'px');
   }
+  // 표가 화면 폭에 들어가면 페이지와 함께 내리고(제목 줄은 헤더 밑에 붙음), 더 넓으면 표 안에서 움직이게 한다
+  function fitTables() {
+    ['#fullTable', '#cmpTable'].forEach((s) => {
+      const b = $(s), t = b.querySelector('table'); if (!t || !b.clientWidth) return;
+      b.classList.add('fit'); if (t.offsetWidth > b.clientWidth + 1) b.classList.remove('fit');
+    });
+  }
   async function init() {
-    syncHeaderH(); window.addEventListener('resize', syncHeaderH);
+    syncHeaderH(); window.addEventListener('resize', () => { syncHeaderH(); fitTables(); });
     if (window.ResizeObserver) new ResizeObserver(syncHeaderH).observe(document.querySelector('.top'));
     bindTabs();
     $('#btnReset').onclick = () => { if (data && confirmReset()) { Object.keys(picks).forEach((g) => (picks[g] = new Set())); save(); renderAll(); } };
@@ -116,7 +125,13 @@
     fillYears((all().find((s) => s.id === first) || {}).year, first);
     sel.value = first;
     await loadSchool(first, h && h.s === first ? h.p : null, h && h.s === first ? h.a : null);
-
+    // 이미 열려 있는 탭에서 다른 공유 링크를 열어도 그 선택이 보이게 (save()의 replaceState는 이 이벤트를 부르지 않음)
+    window.addEventListener('hashchange', async () => {
+      const n = parseHash(); if (!n || !all().some((x) => x.id === n.s)) return;
+      window.__pickSchool(n.s);
+      await loadSchool(n.s, n.p || null, n.a || null);
+      showTab('select'); toast('링크에 담긴 선택을 불러왔어요');
+    });
   }
 
   // 성별 선택 상태를 첫 화면·학교 비교·헤더 알림에 똑같이 표시
@@ -224,6 +239,19 @@
     msg.hidden = false;
   }
 
+  // ---------- 선택 묶음의 순서와 이름 ----------
+  // 화면에는 학년·학기 순서로 보여 준다. data.groups의 순서는 공유 링크(p=)의 자리이므로 바꾸면 안 된다
+  const groupsBySem = () => data.groups.slice().sort((a, b) => SEMS.indexOf(a.semester) - SEMS.indexOf(b.semester));
+  // 한 학기에 묶음이 여러 개일 때 붙이는 이름: 한 교과면 그 교과, 섞여 있으면 '여러 교과'. 같은 이름이 또 있을 때만 번호를 붙인다
+  function groupName(g) {
+    const same = data.groups.filter((x) => x.semester === g.semester);
+    if (same.length < 2) return '';
+    const base = (x) => (new Set(x.options.map((o) => o.group)).size === 1 ? x.options[0].group : '');
+    const twins = same.filter((x) => base(x) === base(g));
+    return twins.length > 1 ? `${base(g) || '묶음'} ${twins.indexOf(g) + 1}` : base(g) || '여러 교과';
+  }
+  const groupLabel = (g) => { const n = groupName(g); return SEM_LABEL(g.semester) + (n ? `(${n})` : ''); };
+
   // ---------- 계산 ----------
   function selectedSubjects() {
     const out = [];
@@ -245,13 +273,13 @@
     const byG = creditsByGroup(list);
     const checks = [];
     let allPicked = true;
-    data.groups.forEach((g) => {
+    groupsBySem().forEach((g) => {
       const n = picks[g.id].size;
       if (n !== g.pick) allPicked = false;
-      if (n > g.pick) checks.push({ s: 'bad', t: `${SEM_LABEL(g.semester)}: ${g.pick}과목만 고를 수 있어요 (지금 ${n}과목)` });
+      if (n > g.pick) checks.push({ s: 'bad', t: `${groupLabel(g)}: ${g.pick}과목만 고를 수 있어요 (지금 ${n}과목)` });
     });
-    const pending = data.groups.filter((g) => picks[g.id].size < g.pick);
-    if (pending.length) checks.push({ s: 'warn', t: '아직 다 고르지 않은 학기: ' + pending.map((g) => `${SEM_LABEL(g.semester)} ${picks[g.id].size}/${g.pick}`).join(', ') });
+    const pending = groupsBySem().filter((g) => picks[g.id].size < g.pick);
+    if (pending.length) checks.push({ s: 'warn', t: '아직 다 고르지 않은 학기: ' + pending.map((g) => `${groupLabel(g)} ${picks[g.id].size}/${g.pick}`).join(', ') });
     else if (allPicked) checks.push({ s: 'ok', t: '모든 학기 묶음에서 정해진 개수를 골랐어요' });
 
     // 중복
@@ -521,17 +549,20 @@
       return `<div class="seg" role="radiogroup">${[false, true].map((v) => `<button type="button" class="${sw === v ? 'on' : ''}" data-pair="${pr.join(',')}" data-swap="${v ? 1 : 0}" aria-pressed="${sw === v}">${esc(opt(v))}</button>`).join('')}</div>`;
     }).join('')}</div>` : '';
     html += `<div class="card"><div class="group-head"><h3>학교지정 과목</h3><span class="muted small">모두 함께 듣는 과목 ${data.fixed.length}개 · ${data.summary.fixedCredits}학점</span></div>
-      ${altHtml}<details><summary class="small muted">학기별로 펼쳐 보기</summary>${SEMS.map((k) => fixedBySem[k] ? `<div class="subj-block"><div class="gname">${SEM_LABEL(k)}</div><div class="fixed-list">${fixedBySem[k].map((s) => `<span>${esc(s.name)} ${s.credits}${infoLink(s.name)}${s.altSemesters ? ' <em class="muted">(교차)</em>' : ''}</span>`).join('')}</div></div>` : '').join('')}</details></div>`;
+      ${altHtml}<details><summary class="small muted">학기별로 펼쳐 보기</summary>${SEMS.map((k) => fixedBySem[k] ? `<div class="subj-block"><div class="gname">${SEM_LABEL(k)}</div><div class="fixed-list">${fixedBySem[k].map((s) => `<span>${esc(s.name)} <span class="cr">${s.credits}학점</span>${infoLink(s.name)}${s.altSemesters ? ' <em class="muted">(교차)</em>' : ''}</span>`).join('')}</div></div>` : '').join('')}</details></div>`;
 
     const anyRemote = data.groups.some((g) => g.options.some(isRemote));
     if (anyRemote) html += `<label class="filter small"><input type="checkbox" id="hideRemote" ${hideRemote ? 'checked' : ''}> 온라인학교·공동교육과정 과목 숨기기 <span class="muted">(우리 학교 교실 수업만 보기)</span></label>`;
-    html += `<p class="legend muted small"><span class="bdg b-ab">절대평가</span> 표시 과목은 석차등급 없이 성취도만 나와요. 나머지는 성취도(A~E)와 5등급이 함께 나와요. 과목에 ⚠가 붙으면 눌러서 이유를 확인하세요.</p>`;
+    html += `<div class="legend muted small">
+      <p><span class="nb"><span class="tag t-일반">일반</span> 교과의 기본 내용</span> <span class="nb"><span class="tag t-진로">진로</span> 심화·진로 관련</span> <span class="nb"><span class="tag t-융합">융합</span> 여러 교과·실생활 응용</span></p>
+      <p><span class="bdg b-ab">절대평가</span> 표시 과목은 석차등급 없이 성취도만 나와요. 나머지는 성취도(A~E)와 5등급이 함께 나와요.</p>
+      <p>점선 과목은 지금 고를 수 없는 과목이에요. 점선 과목이나 ⚠를 누르면 이유가 나와요.</p></div>`;
     const baseStuck = analyze(picks); riskMemo = new Map();
-    data.groups.forEach((g) => {
+    groupsBySem().forEach((g) => {
       const n = picks[g.id].size;
       const cls = n === g.pick ? 'done' : n > g.pick ? 'over' : '';
       const cr = [...new Set(g.options.map((o) => o.credits))].sort((a, b) => a - b); const each = cr.length > 1 ? cr[0] + '~' + cr[cr.length - 1] : cr[0] || '';
-      html += `<div class="card" id="card-${g.id}"><div class="group-head"><h3>${SEM_LABEL(g.semester)} 선택${data.groups.filter((x) => x.semester === g.semester).length > 1 ? ` <span class="muted small">(${esc(g.options.map((o) => o.group).filter((v, i, s) => s.indexOf(v) === i).length === 1 ? g.options[0].group : '묶음 ' + (data.groups.filter((x) => x.semester === g.semester).indexOf(g) + 1))})</span>` : ''}</h3>
+      html += `<div class="card" id="card-${g.id}"><div class="group-head"><h3>${SEM_LABEL(g.semester)} 선택${groupName(g) ? ` <span class="muted small">(${esc(groupName(g))})</span>` : ''}</h3>
         <span class="count ${cls}">${n} / ${g.pick}과목</span></div>
         <div class="muted small">${g.options.length}과목 중 ${g.pick}과목 선택 · 과목당 ${each}학점 · 합계 ${g.totalCredits}${g.totalMax ? '~' + g.totalMax : ''}학점</div>`;
       const items = sortByGroup(g.options.map((o, i) => ({ o, i })));
@@ -548,7 +579,7 @@
         const bd = badgesOf(o);
         const why = elsewhere && !on ? (ev.fixedNames.has(k) ? '학교지정 과목으로 이미 듣는 과목이에요' : '다른 학기 묶음에서 이미 고른 과목이에요. 같은 과목은 한 번만 들을 수 있어요') : full ? `이 묶음은 ${g.pick}과목을 다 골랐어요. 고른 과목 하나를 빼면 바꿀 수 있어요` : '';
         html += `<span class="chip ${on ? 'on' : ''} ${dis ? 'dis' : ''} ${risk ? 'risk' : ''}" role="checkbox" tabindex="0" aria-checked="${on}" data-g="${g.id}" data-i="${i}"${why ? ` data-why="${esc(why)}"` : ''} title="${esc(why || (risk ? '이 과목을 고르면 졸업 요건을 맞출 수 없어요: ' + risk : (o.note || '')))}">
-          ${o.type ? `<span class="tag t-${esc(o.type)}">${esc(o.type)}</span>` : ''}${esc(o.name)}<span class="cr">${o.credits}</span>${bd.map((b) => `<span class="bdg ${b[1]}">${b[0]}</span>`).join('')}${evalBadge(o)}${risk ? `<button type="button" class="rk" data-risk="${esc(risk)}" aria-label="주의: 이유 보기">⚠</button>` : ''}${elsewhere && !on ? '<span class="dup">선택됨</span>' : ''}${infoLink(o.name)}</span>`;
+          ${o.type ? `<span class="tag t-${esc(o.type)}">${esc(o.type)}</span>` : ''}${esc(o.name)}<span class="cr">${o.credits}학점</span>${bd.map((b) => `<span class="bdg ${b[1]}">${b[0]}</span>`).join('')}${evalBadge(o)}${risk ? `<button type="button" class="rk" data-risk="${esc(risk)}" aria-label="주의: 이유 보기">⚠</button>` : ''}${elsewhere && !on ? '<span class="dup">선택됨</span>' : ''}${infoLink(o.name)}</span>`;
       });
       if (cur !== null) html += '</div></div>';
       html += '</div>';
@@ -582,8 +613,13 @@
     const needN = data.groups.reduce((s, g) => s + g.pick, 0);
     $('#totals').innerHTML = `<div><span class="muted small">총 이수 학점</span><b>${ev.total} / ${ev.target}</b></div>
       <div><span class="muted small">선택한 과목</span><b>${pickedN} / ${needN}</b></div>`;
-    $('#checks').innerHTML = ev.checks.map((c) => `<li class="${c.s}">${c.s === 'ok' ? '✓' : c.s === 'bad' ? '✕' : '…'} ${esc(c.t).replace(/(\d학년) (\d학기)/g, '$1&nbsp;$2')}</li>`).join('')
-      + (ev.allPicked && !ev.errors ? '<li class="ok"><b>졸업 요건을 모두 채운 시간표예요!</b></li>' : '');
+    // 고칠 것만 바로 보이게: 통과한 점검은 한 줄로 접어 둔다
+    const li = (c) => `<li class="${c.s}">${c.s === 'ok' ? '✓' : c.s === 'bad' ? '✕' : '…'} ${esc(c.t).replace(/(\d학년) (\d학기)/g, '$1&nbsp;$2')}</li>`;
+    const oks = ev.checks.filter((c) => c.s === 'ok');
+    $('#checks').innerHTML = ev.checks.filter((c) => c.s !== 'ok').map(li).join('')
+      + (ev.allPicked && !ev.errors ? '<li class="ok"><b>졸업 요건을 모두 채운 시간표예요!</b></li>' : '')
+      + (oks.length ? `<li class="ok okd"><details ${okOpen ? 'open' : ''}><summary>통과한 점검 ${oks.length}개</summary><ul>${oks.map(li).join('')}</ul></details></li>` : '');
+    const okd = $('#checks .okd summary'); if (okd) okd.onclick = () => (okOpen = !okd.parentNode.open);
     const st = ev.errors ? ['bad', `문제 ${ev.errors}건`] : ev.allPicked ? ['ok', '요건 충족'] : ['warn', '선택 중'];
     $('#mbar').innerHTML = `<span>학점 <b>${ev.total}/${ev.target}</b></span><span>과목 <b>${pickedN}/${needN}</b></span><span class="st ${st[0]}">${st[1]}</span>`;
     $('#mbar').onclick = () => { if (!$('#tab-select').classList.contains('on')) showTab('select'); const sd = $('#tab-select .side'); if (sd) sd.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -606,7 +642,7 @@
     h += `</tr></tbody><tfoot><tr>${SEMS.map((k) => `<td>교과 ${sum(k)} + 창체 ${creOf(k)} = ${sum(k) + creOf(k)}</td>`).join('')}</tr>
       <tr class="evrow">${SEMS.map((k) => `<td>${evTxt(k)}</td>`).join('')}</tr></tfoot></table>`;
     h += `<div class="plan-m">${SEMS.map((k) => `<div class="pm"><h4>${SEM_LABEL(k)}</h4>${cell(k)}<div class="pf">교과 ${sum(k)} + 창체 ${creOf(k)} = ${sum(k) + creOf(k)}<span>${evTxt(k)}</span></div></div>`).join('')}</div>`;
-    $('#planTable').innerHTML = `<div class="plan-head"><b>${esc(data.school)}</b> · 총 ${ev.total}학점 <span class="muted small">(파란색 = 내가 고른 과목)</span></div>` + h;
+    $('#planTable').innerHTML = `<div class="plan-head"><b>${esc(data.school)}</b> · 총 ${ev.total}학점 <span class="muted small">(파란색 = 내가 고른 과목 · 숫자 = 학점)</span></div>` + h;
     $('#evalSum').innerHTML = `<b>평가 방식 요약</b> · 3년 동안 석차등급(5등급)이 나오는 과목 <b>${es.rank}</b>개, 석차등급 없이 성취도만 나오는 과목 <b>${es.abs}</b>개${es.unk ? `, 확인이 필요한 과목 ${es.unk}개(${esc(es.unkNames.join(', '))})` : ''}.
       <span class="muted">2025학년도 고1부터 대부분의 과목은 성취도(A~E)와 5등급이 함께 나오고, 사회·과학 융합선택 9과목과 체육·예술(A~C), 교양·과학탐구실험(P)은 석차등급이 없어요. 학교 개설 과목은 학교 안내를 확인하세요.</span>`;
     const maxG = Math.max(...Object.values(ev.byG), 1);
@@ -701,18 +737,18 @@
   }
 
   function renderFull(ev) {
-    let h = `<table class="grid"><thead><tr><th>구분</th><th>교과(군)</th><th>유형</th><th>과목</th><th>학점</th>${SEMS.map((k) => `<th>${k.replace('-', '-')}</th>`).join('')}</tr></thead><tbody>`;
+    let h = `<table class="grid"><thead><tr><th>구분</th><th>교과(군)</th><th>유형</th><th class="subj">과목</th><th>학점</th>${SEMS.map((k) => `<th>${k.replace('-', '-')}</th>`).join('')}</tr></thead><tbody>`;
     data.fixed.forEach((s) => {
-      h += `<tr><td>학교지정</td><td>${esc(s.group)}</td><td>${esc(s.type)}</td><td class="l">${esc(s.name)} ${infoLink(s.name)}</td><td>${s.credits}</td>${SEMS.map((k) => `<td>${s.semesters.includes(k) ? s.credits : (s.altSemesters || []).includes(k) ? `[${s.credits}]` : ''}</td>`).join('')}</tr>`;
+      h += `<tr><td>학교지정</td><td>${esc(s.group)}</td><td>${esc(s.type)}</td><td class="l subj">${esc(s.name)} ${infoLink(s.name)}</td><td>${s.credits}</td>${SEMS.map((k) => `<td>${s.semesters.includes(k) ? s.credits : (s.altSemesters || []).includes(k) ? `[${s.credits}]` : ''}</td>`).join('')}</tr>`;
     });
-    data.groups.forEach((g) => {
+    groupsBySem().forEach((g) => {
       g.options.forEach((o, i) => {
         const on = picks[g.id].has(i);
-        h += `<tr class="sel ${on ? 'picked' : ''}"><td>${i === 0 ? `${g.grade}학년 선택<br><small>${SEM_LABEL(g.semester)} 택${g.pick}</small>` : ''}</td><td>${esc(o.group)}</td><td>${esc(o.type)}</td><td class="l">${esc(o.name)} ${infoLink(o.name)}${o.note ? ` <small class="muted">${esc(o.note)}</small>` : ''}</td><td>${o.credits}</td>${SEMS.map((k) => `<td>${k === g.semester ? (on ? '✔' : '○') : ''}</td>`).join('')}</tr>`;
+        h += `<tr class="sel ${on ? 'picked' : ''}"><td>${i === 0 ? `${g.grade}학년 선택<br><small>${SEM_LABEL(g.semester)} 택${g.pick}</small>` : ''}</td><td>${esc(o.group)}</td><td>${esc(o.type)}</td><td class="l subj">${esc(o.name)} ${infoLink(o.name)}${o.note ? ` <small class="muted">${esc(o.note)}</small>` : ''}</td><td>${o.credits}</td>${SEMS.map((k) => `<td>${k === g.semester ? (on ? '✔' : '○') : ''}</td>`).join('')}</tr>`;
       });
     });
     h += `</tbody><tfoot><tr><td colspan="5">교과 ${data.summary.subjectCredits} + 창체 ${data.creativeCredits}</td><td colspan="6">총 ${data.summary.totalLabel || data.summary.totalCredits}학점</td></tr></tfoot></table>`;
-    $('#fullTable').innerHTML = h;
+    $('#fullTable').innerHTML = h; fitTables();
     $('#schoolNotes').innerHTML = `<h3>학교 유의사항</h3>${data.notes ? `<div class="notes">${esc(data.notes)}</div>` : '<p class="muted">배당표에 적힌 유의사항이 없습니다.</p>'}${data.source ? `<p class="muted small">자료 출처: ${esc(data.source)}</p>` : ''}<p class="muted small">[n]은 교차 수강(반별로 학기를 바꿔 수강), ○는 선택 가능, ✔는 내가 고른 과목입니다.</p>`;
   }
 
@@ -792,8 +828,10 @@
     const need = data.groups.reduce((a, g) => a + g.pick, 0);
     const cnt = (x) => Object.values(x.p || {}).reduce((a, v) => a + v.length, 0);
     const tm = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-    box.innerHTML = `<div class="small"><b>여러 안 저장해 비교하기</b></div>${SLOTS.map((n) => `<div class="slot"><b>${n}안</b><span class="muted small">${sl[n] ? `${tm(sl[n].t)} · ${cnt(sl[n])}/${need}과목` : '비어 있음'}</span><span class="sbtn"><button type="button" class="lnk" data-ss="${n}">${sl[n] ? '덮어쓰기' : '지금 선택 저장'}</button>${sl[n] ? ` <button type="button" class="lnk" data-sl="${n}">불러오기</button> <button type="button" class="lnk del" data-sd="${n}" aria-label="${n}안 지우기">✕</button>` : ''}</span></div>`).join('')}
-      <button type="button" class="btn ghost" id="slotCmp" ${Object.keys(sl).filter((n) => SLOTS.includes(n)).length ? '' : 'disabled'}>저장한 안 나란히 비교</button>`;
+    const open = slotOpen === null ? SLOTS.some((n) => sl[n]) : slotOpen;
+    box.innerHTML = `<details ${open ? 'open' : ''}><summary class="small"><b>여러 안 저장해 비교하기</b></summary><div class="slotlist">${SLOTS.map((n) => `<div class="slot"><b>${n}안</b><span class="muted small">${sl[n] ? `${tm(sl[n].t)} · ${cnt(sl[n])}/${need}과목` : '비어 있음'}</span><span class="sbtn"><button type="button" class="lnk" data-ss="${n}">${sl[n] ? '덮어쓰기' : '지금 선택 저장'}</button>${sl[n] ? ` <button type="button" class="lnk" data-sl="${n}">불러오기</button> <button type="button" class="lnk del" data-sd="${n}" aria-label="${n}안 지우기">✕</button>` : ''}</span></div>`).join('')}
+      <button type="button" class="btn ghost" id="slotCmp" ${Object.keys(sl).filter((n) => SLOTS.includes(n)).length ? '' : 'disabled'}>저장한 안 나란히 비교</button></div></details>`;
+    const sm = box.querySelector('summary'); sm.onclick = () => (slotOpen = !sm.parentNode.open);
     box.querySelectorAll('[data-ss]').forEach((b) => (b.onclick = () => { const s2 = getSlots(); s2[b.dataset.ss] = { ...snapState(), t: Date.now() }; LS.set(slotKey(), s2); renderSlots(); toast(`${b.dataset.ss}안에 지금 선택을 저장했어요`); }));
     box.querySelectorAll('[data-sl]').forEach((b) => (b.onclick = () => { const x = getSlots()[b.dataset.sl]; if (!x) return; applyState(x.p, x.a); undoPicks = null; save(); renderAll(); toast(`${b.dataset.sl}안을 불러왔어요`); }));
     box.querySelectorAll('[data-sd]').forEach((b) => (b.onclick = () => { const s2 = getSlots(); delete s2[b.dataset.sd]; LS.set(slotKey(), s2); renderSlots(); }));
@@ -883,6 +921,7 @@
     });
     h += `</tbody></table>`;
     box.innerHTML = (preset ? `<p class="small mjnote"><b>${esc(preset.label)}</b> 권장 과목을 많이 여는 학교부터 왼쪽에 놓았어요. 초록 칸은 권장 기준만큼 과목을 여는 학교예요. <span class="muted">출처: ${esc(preset.src)}. 공동교육과정·온라인학교로 들을 수 있는 과목은 빠져 있어요.</span></p>` : '') + (rows.length ? h : '<p class="muted">조건에 맞는 과목이 없어요.</p>');
+    fitTables();
     box.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', async () => { window.__pickSchool(b.dataset.go); await loadSchool(b.dataset.go); showTab('select'); }));
   }
 
@@ -941,7 +980,7 @@
   function showTab(t) {
     document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
     document.querySelectorAll('.tab').forEach((s) => s.classList.toggle('on', s.id === 'tab-' + t));
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); fitTables();
     const nav = document.querySelector('.tabs'), b = nav && nav.querySelector('button.on');
     if (b && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: Math.max(0, b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2), behavior: 'smooth' });
   }
