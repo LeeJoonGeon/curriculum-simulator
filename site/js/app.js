@@ -19,9 +19,16 @@
   let alt = new Set();  // 교차 이수: 다른 학기로 바꾼 학교지정 과목 index
   let majors = { presets: [] }; let majorId = '';
   let hideRemote = false;
-  let noGirls = false;
+  let sex = '';          // 학생 성별: 'M' 여고 제외 · 'F' 남고 제외 · '' 밝히지 않음(모두 보기). 이 기기에만 저장
+  let contacts = { schools: {} }; // 학교별 공개 연락처와 남고/여고/공학 구분 (data/contacts.json)
   let undoPicks = null;  // 추천 채우기 직전 선택
-  const isGirls = (x) => /여자고등학교|여고$/.test((x && (x.name || x.school)) || '');
+  const contactOf = (id) => contacts.schools[id] || null;
+  // 남고 'M' · 여고 'F' · 공학 'C'. 목록에 없는 학교는 이름으로만 짐작
+  const sexOf = (x) => (contactOf(x.id) || {}).sex || (/여자고등학교|여고$/.test(x.name || '') ? 'F' : 'C');
+  const offSex = (x) => (sex === 'M' && sexOf(x) === 'F') || (sex === 'F' && sexOf(x) === 'M');
+  const OFF_LABEL = { M: '여고', F: '남고' };
+  // 받침에 맞는 조사 (한글로 끝나지 않으면 둘 다 표기)
+  const josa = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1) - 0xac00; if (c < 0 || c > 11171) return w + a + '(' + b + ')'; const t = c % 28; return w + (t && !(a === '으로' && t === 8) ? a : b); };
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   let hints = {};
   let guide = { subjects: {} }; // 과목 설명 PDF
@@ -45,10 +52,11 @@
     $('#fileInput').addEventListener('change', onUpload);
     const getJ = (u, d) => fetch(u).then((r) => (r.ok ? r.json() : d)).catch(() => d);
     let cfg;
-    [hints, schools, guide, cfg, majors] = await Promise.all([getJ('data/hints.json', {}), getJ('data/schools.json', []), getJ('data/guide.json', { subjects: {} }), getJ('data/config.json', null), getJ('data/majors.json', { presets: [] })]);
+    [hints, schools, guide, cfg, majors, contacts] = await Promise.all([getJ('data/hints.json', {}), getJ('data/schools.json', []), getJ('data/guide.json', { subjects: {} }), getJ('data/config.json', null), getJ('data/majors.json', { presets: [] }), getJ('data/contacts.json', { schools: {} })]);
     if (cfg) config = cfg;
     if (!majors || !majors.presets) majors = { presets: [] };
-    majorId = LS.get('sim:major', ''); hideRemote = LS.get('sim:hideRemote', false); noGirls = LS.get('sim:noGirls', false);
+    if (!contacts || !contacts.schools) contacts = { schools: {} };
+    majorId = LS.get('sim:major', ''); hideRemote = LS.get('sim:hideRemote', false); sex = LS.get('sim:sex', LS.get('sim:noGirls', false) ? 'M' : ''); if (sex !== 'M' && sex !== 'F') sex = '';
     $('#btnPng').onclick = savePlanPng;
     $('#btnUploadJump').onclick = () => { showTab('table'); const c = $('#uploadCard'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); };
     bindCompare();
@@ -83,8 +91,8 @@
       fillSchools(idWanted);
     };
     const fillSchools = (idWanted) => {
-      sel.innerHTML = inYear().filter((x) => regionOf(x)[0] === dsel.value && (!gsel.value || regionOf(x)[1] === gsel.value) && (!noGirls || !isGirls(x) || x.id === idWanted)).sort((a, b) => ko(a.name, b.name))
-        .map((x) => `<option value="${esc(x.id)}">${esc(x.name)}${!gsel.value && regionOf(x)[1] ? ' · ' + esc(regionOf(x)[1]) : ''}</option>`).join('');
+      sel.innerHTML = inYear().filter((x) => regionOf(x)[0] === dsel.value && (!gsel.value || regionOf(x)[1] === gsel.value) && (!offSex(x) || x.id === idWanted)).sort((a, b) => ko(a.name, b.name))
+        .map((x) => `<option value="${esc(x.id)}">${esc(x.name)}${!gsel.value && regionOf(x)[1] ? ' · ' + esc(regionOf(x)[1]) : ''}</option>`).join('') || '<option value="">조건에 맞는 학교가 없어요</option>';
       if (idWanted) sel.value = idWanted;
     };
     window.__pickSchool = (id) => fillYears((all().find((x) => x.id === id) || {}).year, id);
@@ -93,13 +101,37 @@
     dsel.addEventListener('change', () => { fillGus(); go(); });
     gsel.addEventListener('change', () => { fillSchools(); go(); });
     sel.addEventListener('change', () => loadSchool(sel.value));
-    const ng = $('#noGirls'), ng2 = $('#cmpNoGirls'); ng.checked = ng2.checked = noGirls;
-    const setGirls = (v) => { noGirls = v; ng.checked = ng2.checked = v; LS.set('sim:noGirls', v); const cur = data && all().find((x) => x.id === data.id); fillSchools(cur && !(v && isGirls(cur)) ? cur.id : undefined); if (!sel.value && sel.options.length) sel.value = sel.options[0].value; go(); if ($('#tab-compare').classList.contains('on')) renderCompare(); };
-    ng.addEventListener('change', () => setGirls(ng.checked)); ng2.addEventListener('change', () => setGirls(ng2.checked));
+    const setSex = (v) => {
+      sex = v; LS.set('sim:sex', v); syncSex();
+      const cur = data && all().find((x) => x.id === data.id), keep = cur && !offSex(cur);
+      fillSchools(keep ? cur.id : undefined);
+      if (cur && !keep && sel.value) { const to = all().find((x) => x.id === sel.value); toast(`${josa(OFF_LABEL[v], '을', '를')} 빼고 보여 드려요. 학교를 ${josa(to.name, '으로', '로')} 바꿨어요.`); }
+      go();
+      if ($('#tab-compare').classList.contains('on')) renderCompare();
+    };
+    $('#sexPick').addEventListener('change', (e) => setSex(e.target.value));
+    $('#cmpSex').addEventListener('change', (e) => setSex(e.target.value));
+    $('#sexNote').onclick = () => { showTab('select'); $('#sexPick input:checked').focus(); };
+    syncSex();
     fillYears((all().find((s) => s.id === first) || {}).year, first);
     sel.value = first;
     await loadSchool(first, h && h.s === first ? h.p : null, h && h.s === first ? h.a : null);
 
+  }
+
+  // 성별 선택 상태를 첫 화면·학교 비교·헤더 알림에 똑같이 표시
+  function syncSex() {
+    document.querySelectorAll('#sexPick input').forEach((r) => (r.checked = r.value === sex));
+    $('#cmpSex').value = sex;
+    const off = OFF_LABEL[sex];
+    $('#sexHelp').textContent = (off ? `${josa(off, '을', '를')} 목록에서 뺐어요` : '고르면 여고나 남고를 목록에서 빼요') + ' · 이 기기에만 저장';
+    const n = $('#sexNote'); n.hidden = !off; n.textContent = off ? off + ' 빼고 보는 중' : '';
+  }
+  function renderContact() {
+    const c = data.id === 'local' ? null : contactOf(data.id);
+    $('#schoolContact').innerHTML = c
+      ? `<span><b>${esc(data.school)}</b> ${esc(c.by)}</span><a class="tel" href="tel:${esc(c.tel.replace(/-/g, ''))}">${esc(c.tel)}</a><a href="${esc(c.home)}" target="_blank" rel="noopener">학교 홈페이지</a><span class="muted small">전화해서 ‘교육과정부’를 연결해 달라고 하세요. <span class="nb">(${esc(contacts.checked || '')} 확인)</span></span>`
+      : '<span class="muted small">이 학교 연락처는 아직 없어요. <a href="https://www.schoolinfo.go.kr" target="_blank" rel="noopener">학교알리미</a>에서 학교 이름으로 찾아보세요.</span>';
   }
 
   function confirmReset() {
@@ -129,6 +161,7 @@
     else banner.hidden = true;
     document.title = data.school + ' 선택과목 시뮬레이터';
     $('#subTitle').textContent = (data.year ? data.year + '학년도 입학생 · ' : '') + '2022 개정 교육과정';
+    renderContact();
     renderAll();
   }
 
@@ -484,7 +517,7 @@
     const altHtml = data._pairs.length ? `<div class="alts"><div class="small"><b>반별 교차 이수</b> <span class="muted">반에 따라 학기를 바꿔 듣는 과목이에요. 내 반에 맞게 고르면 이수표가 정확해져요.</span></div>${data._pairs.map((pr) => {
       const a = data.fixed[pr[0]], b = pr[1] !== undefined ? data.fixed[pr[1]] : null;
       const sw = alt.has(pr[0]);
-      const opt = (swap) => { const s1 = swap ? a.altSemesters[0] : a.semesters[0]; return b ? `${SEM_LABEL(s1)} ${a.name} · ${SEM_LABEL(swap ? b.altSemesters[0] : b.semesters[0])} ${b.name}` : `${a.name}을(를) ${SEM_LABEL(s1)}에`; };
+      const opt = (swap) => { const s1 = swap ? a.altSemesters[0] : a.semesters[0]; return b ? `${SEM_LABEL(s1)} ${a.name} · ${SEM_LABEL(swap ? b.altSemesters[0] : b.semesters[0])} ${b.name}` : `${josa(a.name, '을', '를')} ${SEM_LABEL(s1)}에`; };
       return `<div class="seg" role="radiogroup">${[false, true].map((v) => `<button type="button" class="${sw === v ? 'on' : ''}" data-pair="${pr.join(',')}" data-swap="${v ? 1 : 0}" aria-pressed="${sw === v}">${esc(opt(v))}</button>`).join('')}</div>`;
     }).join('')}</div>` : '';
     html += `<div class="card"><div class="group-head"><h3>학교지정 과목</h3><span class="muted small">모두 함께 듣는 과목 ${data.fixed.length}개 · ${data.summary.fixedCredits}학점</span></div>
@@ -549,7 +582,7 @@
     const needN = data.groups.reduce((s, g) => s + g.pick, 0);
     $('#totals').innerHTML = `<div><span class="muted small">총 이수 학점</span><b>${ev.total} / ${ev.target}</b></div>
       <div><span class="muted small">선택한 과목</span><b>${pickedN} / ${needN}</b></div>`;
-    $('#checks').innerHTML = ev.checks.map((c) => `<li class="${c.s}">${c.s === 'ok' ? '✓' : c.s === 'bad' ? '✕' : '…'} ${esc(c.t)}</li>`).join('')
+    $('#checks').innerHTML = ev.checks.map((c) => `<li class="${c.s}">${c.s === 'ok' ? '✓' : c.s === 'bad' ? '✕' : '…'} ${esc(c.t).replace(/(\d학년) (\d학기)/g, '$1&nbsp;$2')}</li>`).join('')
       + (ev.allPicked && !ev.errors ? '<li class="ok"><b>졸업 요건을 모두 채운 시간표예요!</b></li>' : '');
     const st = ev.errors ? ['bad', `문제 ${ev.errors}건`] : ev.allPicked ? ['ok', '요건 충족'] : ['warn', '선택 중'];
     $('#mbar').innerHTML = `<span>학점 <b>${ev.total}/${ev.target}</b></span><span>과목 <b>${pickedN}/${needN}</b></span><span class="st ${st[0]}">${st[1]}</span>`;
@@ -807,8 +840,8 @@
     const box = $('#cmpTable'); if (!box) return;
     const year = +$('#yearSelect').value;
     const sido = $('#sidoSelect').value, gu = $('#guSelect').value;
-    let list = schools.filter((x) => x.year === year && (x.region || '').startsWith(sido) && (!gu || (x.region || '').split(/\s+/).slice(1).join(' ') === gu) && (!noGirls || !isGirls(x))).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-    $('#cmpTitle').textContent = `${year}학년도 입학생 · ${sido} ${gu || ''} · ${list.length}개 학교${noGirls ? ' (여고 제외)' : ''}`.replace(/\s+/g, ' ');
+    let list = schools.filter((x) => x.year === year && (x.region || '').startsWith(sido) && (!gu || (x.region || '').split(/\s+/).slice(1).join(' ') === gu) && !offSex(x)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    $('#cmpTitle').textContent = `${year}학년도 입학생 · ${sido} ${gu || ''} · ${list.length}개 학교${sex ? ` (${OFF_LABEL[sex]} 제외)` : ''}`.replace(/\s+/g, ' ');
     if (list.length < 2) { box.innerHTML = '<p class="muted">같은 입학년도에 등록된 학교가 2곳 이상일 때 비교할 수 있어요.</p>'; return; }
     box.innerHTML = '<p class="muted">불러오는 중…</p>';
     let ds = await Promise.all(list.map(async (x) => cmpCache[x.id] || (cmpCache[x.id] = await (await fetch('data/' + x.id + '.json')).json())));
