@@ -105,11 +105,11 @@
       if (idWanted) sel.value = idWanted;
     };
     window.__pickSchool = (id) => fillYears((all().find((x) => x.id === id) || {}).year, id);
-    const go = () => { if (sel.value && (!data || sel.value !== data.id)) loadSchool(sel.value); };
+    const go = () => { if (sel.value && (!data || sel.value !== data.id)) changeSchool(sel.value); };
     ysel.addEventListener('change', () => { fillSidos(); go(); });
     dsel.addEventListener('change', () => { fillGus(); go(); });
     gsel.addEventListener('change', () => { fillSchools(); go(); });
-    sel.addEventListener('change', () => loadSchool(sel.value));
+    sel.addEventListener('change', () => changeSchool(sel.value));
     const setSex = (v) => {
       sex = v; LS.set('sim:sex', v); syncSex();
       const cur = data && all().find((x) => x.id === data.id), keep = cur && !offSex(cur);
@@ -125,7 +125,7 @@
     fillYears((all().find((s) => s.id === first) || {}).year, first);
     sel.value = first;
     await loadSchool(first, h && h.s === first ? h.p : null, h && h.s === first ? h.a : null);
-    // 이미 열려 있는 탭에서 다른 공유 링크를 열어도 그 선택이 보이게 (save()의 replaceState는 이 이벤트를 부르지 않음)
+    // 이미 열려 있는 탭에서 다른 공유 링크를 열어도 그 선택이 보이게 (syncUrl()의 replaceState는 이 이벤트를 부르지 않음)
     window.addEventListener('hashchange', async () => {
       const n = parseHash(); if (!n || !all().some((x) => x.id === n.s)) return;
       window.__pickSchool(n.s);
@@ -180,13 +180,20 @@
     renderAll();
   }
 
+  // 사용자가 화면에서 학교를 바꿀 때: 새로고침하거나 주소를 복사해도 그 학교가 열리게 주소도 함께 바꾼다
+  async function changeSchool(id) { await loadSchool(id); syncUrl(); }
+
   // ---------- 저장 / 공유 ----------
+  // 올린 배당표(local)는 이 기기에만 있으므로 선택 내용은 주소에 넣지 않는다
+  function syncUrl() {
+    history.replaceState(null, '', '#s=' + data.id + (data.id === 'local' ? '' : '&p=' + encodePicks() + (alt.size ? '&a=' + encodeAlt() : '')));
+  }
   const storeKey = () => 'sim:picks:' + data.id;
   function save() {
     const o = {}; Object.keys(picks).forEach((g) => (o[g] = [...picks[g]]));
     o._alt = [...alt];
     try { localStorage.setItem(storeKey(), JSON.stringify(o)); } catch (e) {}
-    if (data.id !== 'local') history.replaceState(null, '', '#s=' + data.id + '&p=' + encodePicks() + (alt.size ? '&a=' + encodeAlt() : ''));
+    syncUrl();
   }
   function restore() {
     try {
@@ -922,7 +929,7 @@
     h += `</tbody></table>`;
     box.innerHTML = (preset ? `<p class="small mjnote"><b>${esc(preset.label)}</b> 권장 과목을 많이 여는 학교부터 왼쪽에 놓았어요. 초록 칸은 권장 기준만큼 과목을 여는 학교예요. <span class="muted">출처: ${esc(preset.src)}. 공동교육과정·온라인학교로 들을 수 있는 과목은 빠져 있어요.</span></p>` : '') + (rows.length ? h : '<p class="muted">조건에 맞는 과목이 없어요.</p>');
     fitTables();
-    box.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', async () => { window.__pickSchool(b.dataset.go); await loadSchool(b.dataset.go); showTab('select'); }));
+    box.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', async () => { window.__pickSchool(b.dataset.go); await changeSchool(b.dataset.go); showTab('select'); }));
   }
 
   // ---------- 과목 설명 ----------
@@ -1011,7 +1018,7 @@
         showUploadReq(d);
         window.__pickSchool('local');
         try { localStorage.removeItem('sim:picks:local'); } catch (er) {}
-        await loadSchool('local');
+        await changeSchool('local');
         toast(`✓ ${d.school} 배당표로 바꿨어요. 정식 등록을 원하면 전체 편성표 탭 아래에서 요청해 주세요.`);
         showTab('select');
       } catch (err) { log.textContent = '✕ 변환하지 못했습니다: ' + err.message + '\n서울시교육청 표준 학점 배당표 양식인지 확인해 주세요.'; }
