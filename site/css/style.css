@@ -1,6 +1,6 @@
 :root{
-  --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#6b7385; --line:#e3e6ec;
-  --pri:#2f5bd3; --pri-weak:#e8eefc; --ok:#1f8a4c; --ok-weak:#e6f5ec; --bad:#c2372f; --bad-weak:#fdecea; --warn:#a56300; --warn-weak:#fff4e0;
+  --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#5f6778; --line:#e3e6ec;
+  --pri:#2f5bd3; --pri-weak:#e8eefc; --ok:#187040; --ok-weak:#e6f5ec; --bad:#c2372f; --bad-weak:#fdecea; --warn:#8f5500; --warn-weak:#fff4e0;
   --r:12px;
 }
 *{box-sizing:border-box}
@@ -235,3 +235,54 @@ table.cmp tr.mjrow td:first-child{background:#f8fafc}
   .school-pick .lnk{justify-self:end}
 }
 table.cmp th .lnk{display:inline-block;max-width:9em;line-height:1.35}
+
+/* 2026-12-23 첫 화면: 성별 선택 · 확인 안내 · 학교 연락처 */
+.start{margin:16px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 24px;align-items:center}
+.who{border:0;margin:0;padding:0;min-width:0}
+.who legend{padding:0;margin-bottom:6px;font-weight:600;font-size:14px}
+.who p{margin:6px 0 0}
+.segr{display:flex;flex-wrap:wrap;gap:6px}
+.segr label{position:relative;cursor:pointer}
+.segr input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.segr span{display:flex;align-items:center;min-height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;white-space:nowrap}
+.segr input:checked+span{background:var(--pri-weak);border-color:var(--pri);color:var(--pri);font-weight:600}
+.segr input:focus-visible+span{outline:2px solid var(--pri);outline-offset:2px}
+.verify{background:var(--warn-weak);border-radius:10px;padding:10px 14px;min-width:0}
+.verify p{margin:0 0 4px;color:var(--warn)}
+.contactline{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-size:14px}
+.contactline a{color:var(--pri);font-weight:600;padding:4px 0}
+.contactline .tel{font-size:16px;white-space:nowrap}
+.sexnote{border:0;background:var(--pri-weak);color:var(--pri);border-radius:99px;padding:4px 10px;cursor:pointer;font:inherit;font-size:13px}
+.sexnote[hidden]{display:none}
+.nb{white-space:nowrap}
+@media (max-width:900px){.start{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .start{margin-top:12px;gap:10px}
+  .segr{display:grid;grid-template-columns:1fr 1fr 1.6fr}
+  .segr span{justify-content:center;min-height:42px;padding:6px 4px}
+  .contactline a{padding:8px 0}.contactline>span{flex:1 1 100%}
+  .school-pick .lnk{grid-column:3;padding:6px 0}
+  .school-pick .sexnote{justify-self:start}
+}
+
+/* 가독성: 누르는 영역 넓히기, 휴대폰에서 작은 이름표 글자 키우기 */
+.info,button.rk{position:relative}
+.info::after,button.rk::after{content:"";position:absolute;inset:-6px}
+.lnk{min-height:24px}
+@media (max-width:760px){.tag,.bdg{font-size:12px}.chip{padding:9px 10px}.seg button{min-height:38px}}
+/* 태블릿·가로로 든 휴대폰: 학교 고르는 칸을 한 줄로 모아 헤더 높이 줄이기 */
+@media (min-width:761px) and (max-width:900px){.school-pick #schoolSelect{flex:0 1 auto;width:auto;min-width:180px}}
+@media (orientation:landscape) and (max-height:500px){
+  .contact .wrap{padding-top:2px;padding-bottom:2px}
+  .top-inner{padding-top:6px;padding-bottom:4px;gap:6px 12px}
+  .brand{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+  .brand strong{font-size:16px}
+  .tabs button{padding:7px 10px}
+  .start{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+  .segr{display:flex}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:760px){
+  .school-pick{grid-template-columns:auto auto auto minmax(0,1fr)}
+  .school-pick #schoolSelect{grid-column:auto}
+  .school-pick .lnk{grid-column:3/-1}
+}

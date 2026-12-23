@@ -25,7 +25,7 @@
       <select id="guSelect"></select>
       <label for="schoolSelect" class="sr">학교 선택</label>
       <select id="schoolSelect"></select>
-      <label class="gx small" title="학교 목록과 학교 비교에서 여자고등학교를 빼고 봐요"><input type="checkbox" id="noGirls"> 여고 빼고 보기</label>
+      <button type="button" id="sexNote" class="gx small sexnote" title="누르면 성별 선택으로 가요" hidden></button>
       <button type="button" id="btnUploadJump" class="lnk small">우리 학교가 없나요?</button>
     </div>
   </div>
@@ -43,6 +43,21 @@
 
   <!-- 과목 선택 -->
   <section id="tab-select" class="tab on">
+    <div class="card start" id="startBox">
+      <fieldset class="who">
+        <legend>학생 성별</legend>
+        <div class="segr" id="sexPick">
+          <label><input type="radio" name="sex" value="M"><span>남학생</span></label>
+          <label><input type="radio" name="sex" value="F"><span>여학생</span></label>
+          <label><input type="radio" name="sex" value=""><span>밝히고 싶지 않음</span></label>
+        </div>
+        <p class="muted small" id="sexHelp" aria-live="polite"></p>
+      </fieldset>
+      <div class="verify">
+        <p><b>이 사이트는 실수를 할 수 있습니다.</b> 해당 학교 교육과정부에 확인하세요.</p>
+        <div id="schoolContact" class="contactline"></div>
+      </div>
+    </div>
     <div class="layout">
       <div id="groups"></div>
       <aside class="side">
@@ -104,7 +119,7 @@
       <label>과목 찾기 <input id="cmpQuery" type="search" placeholder="예) 미적분, 물리"></label>
       <label>진로 권장 과목 <select id="cmpMajor"><option value="">고르지 않음</option></select></label>
       <label class="small"><input id="cmpFixed" type="checkbox" checked> 학교지정 과목도 보기</label>
-      <label class="small"><input id="cmpNoGirls" type="checkbox"> 여고 빼고 보기</label>
+      <label>학생 성별 <select id="cmpSex"><option value="M">남학생 (여고 제외)</option><option value="F">여학생 (남고 제외)</option><option value="">밝히고 싶지 않음 (모두 보기)</option></select></label>
     </div>
     <div id="cmpTable" class="scroll"></div>
   </section>
